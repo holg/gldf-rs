@@ -31,6 +31,9 @@ mod bevy_functions;
 mod editor_functions;
 mod export_functions;
 mod gldf_functions;
+mod l3d_functions;
+
+pub use l3d_functions::L3dDoc;
 
 use acadlisp::Interpreter;
 use gldf_rs::GldfProduct;
@@ -240,6 +243,9 @@ pub struct GldfState {
     /// The CLI / tests inspect this; the WASM panel can clear it
     /// between runs.
     pub log: Vec<SceneCommand>,
+    /// The L3D file the `L3D-…` verbs work on; `None` until
+    /// `(L3D-OPEN …)` or `(L3D-NEW …)`.
+    pub l3d: Option<L3dDoc>,
 }
 
 impl GldfState {
@@ -250,6 +256,7 @@ impl GldfState {
             active_variant: 0,
             bridge: None,
             log: Vec::new(),
+            l3d: None,
         }
     }
 
@@ -283,6 +290,7 @@ pub fn create_gldf_interpreter() -> Interpreter {
     bevy_functions::register_all(&mut interp);
     export_functions::register_all(&mut interp);
     editor_functions::register_all(&mut interp);
+    l3d_functions::register_all(&mut interp);
     interp
 }
 

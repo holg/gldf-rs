@@ -23,6 +23,8 @@ acadlisp = { workspace = true }
 # Core GLDF model: load / query / serialize. Eulumdat + L3D pulled in
 # because the export functions need to drive them.
 gldf-rs = { workspace = true, features = ["eulumdat", "l3d"] }
+# The L3D verbs: structure edits, mesh check and repair.
+l3d_rs = { workspace = true }
 
 anyhow = { workspace = true }
 serde = { workspace = true }

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Build main WASM app and optionally start local server
 #
-# Note: Plugin WASMs (gldf-starsky-wasm, gldf-stadium-plugin) are NOT built here.
+# Note: the plugin WASM (gldf-starsky-wasm) is NOT built here.
 # They are bundled inside GLDF files and loaded via the plugin system at runtime.
-# Use scripts/build_stadium_wasm.sh or scripts/build-all-wasm.sh to build plugins separately.
+# Use scripts/build-all-wasm.sh to build it separately.
 #
 # Usage:
 #   ./scripts/build_all.sh local   # Build and start local server on port 8052
@@ -101,60 +101,6 @@ if needs_rebuild "gldf-rs-wasm" "$WASM_HASH" "$DIST_DIR/index.html"; then
     echo "✅ gldf-rs-wasm built"
 else
     echo "⏭️  gldf-rs-wasm unchanged, skipping build"
-fi
-
-# ========================================
-# Build gldf-bevy 3D viewer
-# ========================================
-
-# Compute hash for gldf-bevy and dependencies
-BEVY_HASH=$(
-    (
-        compute_source_hash "crates/gldf-bevy"
-        compute_source_hash "crates/gldf-rs-lib"
-    ) | md5 | head -c 16
-)
-
-BEVY_OUT_DIR="$DIST_DIR/bevy"
-
-if needs_rebuild "gldf-bevy" "$BEVY_HASH" "$BEVY_OUT_DIR/manifest.json"; then
-    echo ""
-    echo "📦 Building gldf-bevy 3D viewer (sources changed or output missing)..."
-    cargo build --release --target wasm32-unknown-unknown -p gldf-bevy --lib
-
-    # Generate JS bindings with wasm-bindgen
-    WASM_FILE="target/wasm32-unknown-unknown/release/gldf_bevy.wasm"
-    mkdir -p "$BEVY_OUT_DIR"
-    rm -f "$BEVY_OUT_DIR"/*.js "$BEVY_OUT_DIR"/*.wasm "$BEVY_OUT_DIR"/manifest.json
-
-    wasm-bindgen "$WASM_FILE" \
-        --out-dir "$BEVY_OUT_DIR" \
-        --target web \
-        --no-typescript
-
-    # Generate hash from WASM content for cache busting
-    HASH=$(md5 -q "$BEVY_OUT_DIR/gldf_bevy_bg.wasm" | head -c 8)
-
-    # Rename files with hash
-    mv "$BEVY_OUT_DIR/gldf_bevy.js" "$BEVY_OUT_DIR/gldf-bevy-viewer-${HASH}.js"
-    mv "$BEVY_OUT_DIR/gldf_bevy_bg.wasm" "$BEVY_OUT_DIR/gldf-bevy-viewer-${HASH}_bg.wasm"
-
-    # Fix the import path in the JS file
-    sed -i '' "s/gldf_bevy_bg.wasm/gldf-bevy-viewer-${HASH}_bg.wasm/g" "$BEVY_OUT_DIR/gldf-bevy-viewer-${HASH}.js"
-
-    # Create manifest file for bevy-loader.js to discover
-    echo "{\"hash\":\"${HASH}\",\"js\":\"gldf-bevy-viewer-${HASH}.js\",\"wasm\":\"gldf-bevy-viewer-${HASH}_bg.wasm\"}" > "$BEVY_OUT_DIR/manifest.json"
-
-    save_hash "gldf-bevy" "$BEVY_HASH"
-    echo "✅ gldf-bevy built (hash: $HASH)"
-else
-    echo ""
-    echo "⏭️  gldf-bevy unchanged, skipping build"
-    # Show existing hash from manifest
-    if [ -f "$BEVY_OUT_DIR/manifest.json" ]; then
-        HASH=$(cat "$BEVY_OUT_DIR/manifest.json" | grep -o '"hash":"[^"]*"' | cut -d'"' -f4)
-        echo "   Using cached build (hash: $HASH)"
-    fi
 fi
 
 # Copy static assets

@@ -23,6 +23,8 @@ zip = { workspace = true }
 clap = { workspace = true }
 dialoguer = { workspace = true }
 anyhow = { workspace = true }
+# The creation time of an L3D file built by `gldf-cli l3d new`.
+chrono = "0.4"
 serde_json = { workspace = true }
 log = { workspace = true }
 env_logger = { workspace = true }

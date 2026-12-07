@@ -1,5 +1,5 @@
 //! `gldf-editor-egui` — native GLDF editor. Same reducer as the WASM /
-//! TUI editors, egui widgets, no three-d dependency (cross-buildable).
+//! TUI editors, egui widgets.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 

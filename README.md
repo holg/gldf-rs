@@ -20,12 +20,10 @@ Learn more at: https://gldf.io
 gldf-rs/
 ├── crates/
 │   ├── gldf-rs-lib/           # Core Rust library
-│   ├── gldf-rs-wasm/          # WebAssembly viewer (Yew + Bevy 3D)
+│   ├── gldf-rs-wasm/          # WebAssembly app (gldf.icu)
 │   ├── gldf-rs-egui/          # Desktop GUI (egui)
 │   ├── gldf-rs-python/        # Python bindings (PyO3)
 │   ├── gldf-rs-ffi/           # FFI bindings (Swift/Kotlin)
-│   ├── gldf-bevy/             # Bevy 3D scene renderer
-│   ├── gldf-stadium-plugin/   # Stadium lighting plugin
 │   ├── gldf-starsky-wasm/     # Star sky WASM plugin
 │   └── gldf-ifc-viewer-wasm/  # IFC viewer WASM module
 ├── bindings/
@@ -41,12 +39,10 @@ gldf-rs/
 |---------|-------------|-----------|
 | `gldf-rs` | Core Rust library for GLDF parsing, IFC integration, plugin system | [crates.io](https://crates.io/crates/gldf-rs) |
 | `gldf-rs-wasm` | WebAssembly app with GLDF editor, 3D viewer, photometry diagrams | [gldf.icu](https://gldf.icu) |
-| `gldf-bevy` | Bevy-based 3D scene renderer with L3D models and lighting | - |
-| `gldf-rs-egui` | Desktop GUI application with 3D L3D viewer | - |
+| `gldf-rs-egui` | Desktop GUI application | - |
 | `gldf-rs-python` | Python bindings via PyO3 | [PyPI](https://pypi.org/project/gldf-rs-python/) |
 | `gldf-rs-ffi` | FFI bindings for Swift/Kotlin (iOS, macOS, Android) | - |
 | `bindings/csharp` | C# / .NET bindings via uniffi-bindgen-cs | - |
-| `gldf-stadium-plugin` | Stadium lighting plugin (example plugin architecture) | - |
 | `GldfApp` | Native applications for iOS, macOS, and Android | - |
 
 ## Features
@@ -56,9 +52,9 @@ gldf-rs/
 - Extract and process embedded files (images, photometry, 3D models)
 - **Convert LDT/IES photometry files to GLDF** (Rust, Python, WASM)
 - **IFC integration**: Import/export IFC (Industry Foundation Classes) files with STEP parser
-- **Plugin system**: Extensible architecture for custom luminaire scenes (stadium, star sky)
+- **Plugin system**: Extensible architecture for custom luminaire scenes (star sky)
 - Support for meta-information.xml and multi-variant GLDF files
-- **Bevy 3D scene renderer**: Room, road, parking, and outdoor scenes with realistic lighting
+- **3D view**: a variant's L3D model, and the Light scene (path traced, with the illuminance on the standards' grids; WebGPU, or the CPU without one)
 - LDT/IES photometry diagram rendering (Polar, Cartesian, Heatmap, 3D Butterfly, BUG, LCS, Cone, Isocandela, Isolux, Floodlight V-H)
 - JSON/XML export with browser download
 - **Multi-language bindings**: Python (PyO3), Swift/Kotlin (UniFFI), C# (.NET)
@@ -95,7 +91,7 @@ assert_eq!(x_serialized, x_reserialized);
 
 ```bash
 cd crates/gldf-rs-wasm
-# Full build with Bevy 3D loader:
+# Release build (one WASM bundle):
 ./scripts/build-wasm-split.sh
 # Serve locally:
 python3 -m http.server 8052 --directory dist

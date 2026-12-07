@@ -371,8 +371,7 @@ pub fn file_preview(ui: &mut egui::Ui, file_name: &str, bytes: &[u8]) {
     } else if lower.ends_with(".xml") || lower.ends_with(".spd") || lower.ends_with(".txt") {
         crate::preview::render_text_preview(ui, bytes);
     } else if lower.ends_with(".l3d") {
-        // Rich L3D preview; includes the "Open Interactive 3D Viewer"
-        // button when built with the `viewer3d` feature.
+        // L3D preview: what the model is made of
         crate::preview::render_l3d_preview(ui, bytes, file_name);
         match gldf_rs::extract_leos(bytes) {
             Ok(leos) if !leos.is_empty() => {

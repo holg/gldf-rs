@@ -10,39 +10,26 @@ display_name = "GLDF Viewer"
 [paths]
 # Relative to repository root
 wasm_crate = "crates/gldf-rs-wasm"
-bevy_crate = "crates/gldf-bevy"
-bevy_output = "target/wasm32-unknown-unknown/web-release"
 # No typst support in gldf-rs yet
 typst_source = ""
 dist_output = "crates/gldf-rs-wasm/dist"
 assets = "assets"
-# Core library to watch for changes (triggers rebuild when modified)
-core_lib = "crates/gldf-rs-lib"
-
-[bevy]
-# Library name for WASM builds (from Cargo.toml [lib] name, with hyphens as underscores)
-# The library is built as cdylib for WASM and exports wasm_start()
-library_name = "gldf_bevy"
-# Binary name for reference (from Cargo.toml [[bin]] name) - not used for WASM
-binary_name = "gldf-bevy-viewer"
-# Features to enable when building (empty - no special features needed)
-features = []
+# What to watch for changes besides the web crate (triggers a rebuild when
+# modified): every crate of the workspace, since the app is built from the
+# shared screens (gldf-rs-app, gldf-rs-ui, the editor, the texts, …).
+core_lib = "crates"
 
 [bundles]
 # Which bundles to build
-leptos = true   # Actually Yew, but the script calls it "leptos"
-bevy = true
+leptos = true
+# (one 3D engine, inside the app: the Light scene; no second bundle)
+bevy = false
 typst = false   # No typst/PDF support in gldf-rs
 gmaps = false   # No Google Maps in gldf-rs
 
 [bundles.leptos]
-description = "Yew GLDF editor"
+description = "GLDF editor"
 load_strategy = "immediate"
-
-[bundles.bevy]
-description = "Bevy 3D viewer"
-load_strategy = "on_demand"
-size_estimate = "~4MB compressed"
 
 [deploy]
 # rsync target for deployment (user@host:/path/)

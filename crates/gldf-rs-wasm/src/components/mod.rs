@@ -34,15 +34,15 @@ pub use lisp_panel::LispPanel;
 pub use locale_edit::LocaleFooEditor;
 pub use locale_view::LocaleFooView;
 pub use pages::{
-    ApplicationsEditorPage, ApplicationsReadPage, BevyViewerPage, ControlGearPage,
-    CustomPropertiesPage, ElectricalEditorPage, ElectricalReadPage, EmergencyEditorPage,
-    EmergencyReadPage, EmittersPage, EquipmentPage, FileViewerPage, FilesListPage, GeometriesPage,
-    HeaderDashboardPage, HeaderEditorPage, HyperlinksEditorPage, HyperlinksReadPage,
-    IdentityEditorPage, IfcViewerPage, LabelsEditorPage, LabelsReadPage, LightSourcesPage,
-    LinkagePage, LinkageTarget, MarketingEditorPage, MechanicalEditorPage, MechanicalReadPage,
-    NavJump, OverviewPage, PhotometryEditorPage, PhotometryReadPage, PicturesEditorPage,
-    PicturesReadPage, PluginsPage, RawDataPage, SensorsEditorPage, SensorsReadPage, StatisticsPage,
-    VariantEditorPage, VariantsPage,
+    ApplicationsEditorPage, ApplicationsReadPage, ControlGearPage, CustomPropertiesPage, EditModel,
+    ElectricalEditorPage, ElectricalReadPage, EmergencyEditorPage, EmergencyReadPage, EmittersPage,
+    EquipmentPage, FileViewerPage, FilesListPage, GeometriesPage, HeaderDashboardPage,
+    HeaderEditorPage, HyperlinksEditorPage, HyperlinksReadPage, IdentityEditorPage, IfcViewerPage,
+    LabelsEditorPage, LabelsReadPage, LightSourcesPage, LinkagePage, LinkageTarget,
+    MarketingEditorPage, MechanicalEditorPage, MechanicalReadPage, NavJump, OverviewPage,
+    PhotometryEditorPage, PhotometryReadPage, PicturesEditorPage, PicturesReadPage, PluginsPage,
+    RawDataPage, SensorsEditorPage, SensorsReadPage, StatisticsPage, VariantEditorPage,
+    VariantsPage,
 };
 pub use scope_picker::ScopePicker;
 pub use spd_viewer::{SpdPanel, SpdViewer, SvgEmbed};

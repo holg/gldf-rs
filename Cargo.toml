@@ -2,7 +2,6 @@
 resolver = "2"
 members = [
     #    "crates/gldf-rs-slint",
-    "crates/gldf-bevy",
     "crates/gldf-rs-egui",
     "crates/gldf-rs-ffi",
     "crates/gldf-rs-i18n",
@@ -12,10 +11,14 @@ members = [
     "crates/gldf-rs-editor",
     "crates/gldf-rs-lisp",
     "crates/gldf-rs-tui",
+    "crates/gldf-rs-ui",
+    "crates/gldf-rs-ui-egui",
+    "crates/gldf-rs-app",
+    "crates/gldf-rs-desktop",
+    "crates/gldf-rs-app-ffi",
     "crates/gldf-rs-wasm",
     "crates/gldf-starsky-wasm",
     "crates/gldf-unreal",
-    "crates/gldf-stadium-plugin",
 ]
 
 [workspace.package]
@@ -35,6 +38,11 @@ gldf-rs-lisp = { version = "0.5.1", path = "crates/gldf-rs-lisp" }
 # Translation store (gldf.* keys + RAL Classic names). Frontends depend on this crate;
 # the lib only references its Translator trait.
 gldf-rs-i18n = { version = "0.5.1", path = "crates/gldf-rs-i18n" }
+# The UI protocol (screens described once, drawn by every platform's renderer).
+gldf-rs-ui = { version = "0.5.1", path = "crates/gldf-rs-ui" }
+gldf-rs-ui-egui = { version = "0.5.1", path = "crates/gldf-rs-ui-egui" }
+# The app core: the tools' screens (GLDF editor, Lisp console), shared by every shell.
+gldf-rs-app = { version = "0.5.1", path = "crates/gldf-rs-app", default-features = false }
 
 # Serde helper for binary fields (Vec<u8> → JSON byte arrays without UTF-8 lossy detour).
 serde_bytes = "0.11"
@@ -92,38 +100,28 @@ egui_extras = { version = "0.36", features = ["all_loaders", "image", "svg"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 resvg = "0.48"
 
-# 3D rendering
-three-d = { version = "0.19", default-features = true }
-three-d-asset = { version = "0.10", features = ["obj"] }
-
-# Bevy 3D engine
-bevy = { version = "0.19", default-features = false, features = [
-    "bevy_asset",
-    "bevy_render",
-    "bevy_core_pipeline",
-    "bevy_pbr",
-    "bevy_winit",
-    "bevy_gizmos",
-    "png",
-    "webgl2",
-    "x11",
-    "zstd_rust",
-] }
-
 # The eulumdat family and l3d_rs: crates.io versions here (what
 # `cargo publish` and CI use); local builds take the sibling checkouts
-# through `[patch.crates-io]` at the end of this file, so the whole graph
-# has exactly one eulumdat and one eulumdat-bevy (Bevy 0.19).
-eulumdat-bevy = "0.8"
-eulumdat = "0.8"
+# through `.cargo/local-siblings.toml`, so the whole graph has exactly one
+# eulumdat.
+eulumdat = "0.8.1"
 # Family-shared i18n (the viewer's UI chrome via the `extra` flat-key
 # section, since eulumdat-i18n 0.6.1).
-eulumdat-i18n = "0.8"
+eulumdat-i18n = "0.8.1"
+# The engine-free scene crate: its L3D reader and meshes draw the app's 3D
+# pictures (gldf-rs-app `l3d_render`).
+eulumdat-scene = "0.8.1"
+# (the Light scene's tracer on plain wgpu: the web shell's 3D view)
+eulumdat-rt = { version = "0.8.1", default-features = false }
 # 0.2.4 carries the `fbx-export` feature (ASCII FBX 7.4 writer) used by
 # gldf-unreal.
-l3d_rs = "0.2.4"
+l3d_rs = "0.2.5"
+# The L3D editor without a user interface (the reducer), from l3d-rs.
+l3d-rs-editor = "0.2.5"
+# The L3D editor as a shared screen, with its picture, from l3d-rs.
+l3d-rs-app = "0.2.5"
 # AutoLISP engine behind gldf-rs-lisp; crates.io version here, the sibling
-# checkout through `[patch.crates-io]` for local builds.
+# checkout through `.cargo/local-siblings.toml` for local builds.
 acadlisp = "0.3"
 
 # ULD/ROLF file conversion — parked. The legacy `../uld-rs` pulls
@@ -141,11 +139,11 @@ rfd = "0.17"
 gloo = "0.11"
 gloo-file = { version = "0.3", features = ["futures"] }
 js-sys = "0.3"
-# Pinned so the whole graph unifies on ONE wasm-bindgen (eframe 0.36's
-# js-sys 0.3.103 requires exactly this version). trunk downloads
-# a matching wasm-bindgen CLI automatically; if any tool needs a manual
-# CLI: `cargo install -f wasm-bindgen-cli --version 0.2.126`.
-wasm-bindgen = "=0.2.126"
+# Pinned so the whole graph unifies on ONE wasm-bindgen, the same as
+# eulumdat-rs's (the two workspaces build each other's crates as siblings).
+# The CLI must be this version too: `scripts/wasm-bindgen-cli.sh` prints
+# the path of one that is (installing it once under target/tools).
+wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "0.4"
 wasm-bindgen-test = "0.3"
 web-sys = "0.3"
@@ -173,13 +171,16 @@ log = "0.4"
 # Build utilities
 version_check = "0.9"
 
-# [patch.crates-io] removed — eulumdat-bevy is now path-dep'd above, so
-# crates.io eulumdat never enters the graph and there's nothing to patch.
-
 # Distribution profile for cross_build_on_mac.sh (see scripts/
 # cross-build.toml). LTO belongs in a profile, not RUSTFLAGS — cargo
 # passes `-C embed-bitcode=no` to deps unless the profile declares lto,
 # so `-C lto=fat` via RUSTFLAGS aborts the build.
+# The locale table (one large struct read from JSON) is optimised in debug
+# builds too: unoptimised, its serde frames overflow the 1 MB wasm stack and
+# the page of shared screens dies with "memory access out of bounds".
+[profile.dev.package.eulumdat-i18n]
+opt-level = 2
+
 [profile.release-dist]
 inherits = "release"
 opt-level = 3
@@ -187,29 +188,7 @@ lto = "fat"
 codegen-units = 1
 strip = "symbols"
 
-# ---------------------------------------------------------------------------
-# leptos-blitz native port: the WHOLE leptos family resolves to the local
-# fork (branch blitz-renderer) so the same 0.8-line API serves both the
-# wasm editor build and the native (Blitz) build, with ONE tachys in the
-# graph. Remove when the blitz backend ships in a leptos release.
-# ---------------------------------------------------------------------------
-[patch.crates-io]
-# Sibling checkouts (eulumdat-rs, l3d-rs beside gldf-rs): local builds use
-# them instead of the crates.io versions declared above.
-eulumdat = { path = "../eulumdat-rs/crates/eulumdat" }
-eulumdat-bevy = { path = "../eulumdat-rs/crates/eulumdat-bevy" }
-eulumdat-i18n = { path = "../eulumdat-rs/crates/eulumdat-i18n" }
-l3d_rs = { path = "../l3d-rs/crates/l3d_rs" }
-acadlisp = { path = "../acadlisp" }
-leptos = { path = "../leptos/leptos" }
-leptos_dom = { path = "../leptos/leptos_dom" }
-leptos_macro = { path = "../leptos/leptos_macro" }
-leptos_server = { path = "../leptos/leptos_server" }
-leptos_config = { path = "../leptos/leptos_config" }
-leptos_meta = { path = "../leptos/meta" }
-leptos_router = { path = "../leptos/router" }
-tachys = { path = "../leptos/tachys" }
-reactive_graph = { path = "../leptos/reactive_graph" }
-reactive_stores = { path = "../leptos/reactive_stores" }
-server_fn = { path = "../leptos/server_fn" }
-hydration_context = { path = "../leptos/hydration_context" }
+# Local builds take the sibling checkouts (eulumdat-rs, l3d-rs, acadlisp, the
+# leptos fork) through `.cargo/local-siblings.toml` (git-ignored; template:
+# `.cargo/local-siblings.example.toml`). Without it: crates.io, as CI and
+# `cargo publish` build.

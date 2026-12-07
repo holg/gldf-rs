@@ -192,3 +192,9 @@ rustc-ice-*.txt
 /index.html.1
 /out.gldf
 .~lock.*#
+
+# Local sibling checkouts for cargo (template: .cargo/local-siblings.example.toml)
+/.cargo/local-siblings.toml
+
+# built by scripts/build-apple.sh (the Rust library for the Swift app)
+GldfApp/GldfAppKit/GldfAppFFI.xcframework/

@@ -1,0 +1,53 @@
+[package]
+name = "gldf-rs-app"
+description = "The GLDF app's core, shared by gldf.icu and the native apps: the GLDF editor, the L3D pictures and the Lisp console as screens every platform's renderer draws"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["lighting", "gldf", "l3d", "editor"]
+categories = ["science"]
+
+[features]
+default = ["xsd"]
+# The validation page checks against the GLDF schema (gldf.icu's validator,
+# pure Rust).
+xsd = ["gldf-rs-editor/xsd"]
+# The Lisp console (AutoLISP through acadlisp, gldf.icu's GLDF functions):
+# acadlisp always brings wasm-bindgen and web-sys, which the app core must
+# not carry by default; the shells turn it on.
+lisp = ["dep:gldf-rs-lisp", "dep:acadlisp"]
+# The protocol's gallery (every node kind) as a screen of the app, for
+# those who build renderers.
+gallery = ["gldf-rs-ui/gallery"]
+
+[dependencies]
+acadlisp = { workspace = true, optional = true }
+anyhow = { workspace = true }
+base64 = { workspace = true }
+# photometry, sensors and spectra the product embeds, read and drawn
+eulumdat = { workspace = true, features = ["i18n"] }
+# the L3D reader and the meshes of the 3D pictures
+eulumdat-scene = { workspace = true, features = ["l3d"] }
+# GLDF containers
+gldf-rs = { workspace = true, features = ["eulumdat"] }
+# the editor (the GldfAction → GldfState reducer) and its wording
+gldf-rs-editor = { workspace = true }
+gldf-rs-i18n = { workspace = true }
+gldf-rs-lisp = { workspace = true, optional = true }
+# the protocol: screens described once, drawn by every platform's renderer
+gldf-rs-ui = { workspace = true }
+# the L3D editor: its screen and its picture (l3d-rs-app), the format
+l3d-rs-app = { workspace = true }
+l3d_rs = { workspace = true }
+# one archive of everything the batch screen made
+zip = { workspace = true }
+# an L3D picture as a PNG, the same pixels on every platform
+image = { workspace = true }
+serde = { workspace = true, features = ["derive", "std"] }
+serde_json = { workspace = true }
+
+[[example]]
+name = "l3d_picture"

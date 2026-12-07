@@ -1,0 +1,1624 @@
+/* Shared screens (src/screen): the renderer's styles and the page that shows
+   one screen by itself (?screen=<route>). Copied from eulumdat-rs's
+   eulumdat-wasm/src/static/styles.css (its theme variables, scoped to the
+   page's .theme-light / .theme-dark so gldf.icu's own :root stays as it is). */
+
+/* ============================================
+   LIGHT THEME (default)
+   WCAG AA compliant color contrast ratios
+   ============================================ */
+
+.theme-light {
+    /* Base colors */
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --secondary-color: #475569; /* Darkened from #64748b for 4.5:1 contrast on white */
+    --success-color: #16a34a;   /* Darkened from #22c55e for better contrast */
+    --warning-color: #d97706;   /* Darkened from #f59e0b for better contrast */
+    --error-color: #dc2626;     /* Darkened from #ef4444 for better contrast */
+
+    /* Background and surface */
+    --background: #f8fafc;
+    --surface: #ffffff;
+    --surface-elevated: #ffffff;
+    --border: #e2e8f0;
+
+    /* Text colors - all meet WCAG AA 4.5:1 on white/light backgrounds */
+    --text-primary: #1e293b;    /* ~12:1 contrast on white */
+    --text-secondary: #475569;  /* ~7:1 contrast on white (was #64748b ~4.5:1) */
+    --text-muted: #64748b;      /* ~4.5:1 contrast on white (was #94a3b8 ~3:1) */
+
+    /* Tab colors - tab-inactive meets 4.5:1 on light backgrounds */
+    --tab-active: #2563eb;
+    --tab-inactive: #64748b;  /* Darkened from #94a3b8 for 4.5:1 contrast */
+
+    /* Diagram colors - consistent across all visualizations */
+    --diagram-bg: #ffffff;
+    --diagram-surface: #fafafa;
+    --diagram-legend-bg: rgba(255, 255, 255, 0.95);
+    --diagram-grid: #e0e0e0;
+    --diagram-grid-minor: #f0f0f0;
+    --diagram-axis: #c0c0c0;
+    --diagram-text: #333333;
+    --diagram-text-secondary: #666666;
+    --diagram-text-muted: #999999;
+
+    /* C-plane line colors */
+    --diagram-c0: #ef4444;    /* Red - C0/C180 */
+    --diagram-c90: #3b82f6;   /* Blue - C90/C270 */
+    --diagram-c45: #22c55e;   /* Green - C45/C225 */
+    --diagram-c135: #f97316;  /* Orange - C135/C315 */
+
+    /* C-plane fill colors (semi-transparent) */
+    --diagram-c0-fill: rgba(239, 68, 68, 0.15);
+    --diagram-c90-fill: rgba(59, 130, 246, 0.2);
+    --diagram-c45-fill: rgba(34, 197, 94, 0.15);
+    --diagram-c135-fill: rgba(249, 115, 22, 0.15);
+
+    /* Zone colors (BUG/LCS) */
+    --diagram-forward: #22c55e;  /* Green */
+    --diagram-back: #3b82f6;     /* Blue */
+    --diagram-uplight: #ef4444;  /* Red */
+
+    /* Rating colors */
+    --rating-good: #22c55e;
+    --rating-ok: #eab308;
+    --rating-warn: #f97316;
+    --rating-bad: #ef4444;
+
+    /* Rating background colors */
+    --rating-bg-good: #dcfce7;
+    --rating-bg-ok: #fef9c3;
+    --rating-bg-warn: #ffedd5;
+    --rating-bg-bad: #fee2e2;
+
+    /* Zone fill colors */
+    --zone-fill-good: #ecfdf5;
+    --zone-fill-warn: #fef3c7;
+    --zone-fill-danger: #fee2e2;
+}
+
+/* ============================================
+   DARK THEME
+   WCAG AA compliant color contrast ratios
+   ============================================ */
+.theme-dark {
+    /* Base colors */
+    --primary-color: #60a5fa;   /* Lightened for contrast on dark backgrounds */
+    --primary-hover: #3b82f6;
+    --secondary-color: #94a3b8;
+    --success-color: #4ade80;
+    --warning-color: #fbbf24;
+    --error-color: #f87171;
+
+    /* Background and surface */
+    --background: #0f172a;
+    --surface: #1e293b;
+    --surface-elevated: #334155;
+    --border: #475569;          /* Lightened for visibility */
+
+    /* Text colors - all meet WCAG AA 4.5:1 on dark backgrounds */
+    --text-primary: #f1f5f9;    /* ~15:1 contrast on #1e293b */
+    --text-secondary: #cbd5e1;  /* ~10:1 contrast on #1e293b */
+    --text-muted: #94a3b8;      /* ~6:1 contrast on #1e293b (was #64748b ~4:1) */
+
+    /* Tab colors */
+    --tab-active: #60a5fa;      /* Lightened to match primary */
+    --tab-inactive: #94a3b8;    /* Lightened for 4.5:1 on dark */
+
+    /* Diagram colors - consistent across all visualizations */
+    --diagram-bg: #1a1a2e;
+    --diagram-surface: #16213e;
+    --diagram-legend-bg: rgba(22, 33, 62, 0.95);
+    --diagram-grid: #404060;
+    --diagram-grid-minor: #2a2a4a;
+    --diagram-axis: #606080;
+    --diagram-text: #e0e0e0;
+    --diagram-text-secondary: #bebebe;
+    --diagram-text-muted: #808080;
+
+    /* C-plane line colors (brighter for dark mode) */
+    --diagram-c0: #f87171;    /* Red - C0/C180 */
+    --diagram-c90: #60a5fa;   /* Blue - C90/C270 */
+    --diagram-c45: #4ade80;   /* Green - C45/C225 */
+    --diagram-c135: #fb923c;  /* Orange - C135/C315 */
+
+    /* C-plane fill colors (semi-transparent, brighter for dark mode) */
+    --diagram-c0-fill: rgba(248, 113, 113, 0.2);
+    --diagram-c90-fill: rgba(96, 165, 250, 0.25);
+    --diagram-c45-fill: rgba(74, 222, 128, 0.2);
+    --diagram-c135-fill: rgba(251, 146, 60, 0.2);
+
+    /* Zone colors (BUG/LCS - matching reference SVG) */
+    --diagram-forward: #62c58a;  /* Green */
+    --diagram-back: #42b4ff;     /* Blue */
+    --diagram-uplight: #f87171;  /* Red */
+
+    /* Rating colors */
+    --rating-good: #4ade80;
+    --rating-ok: #facc15;
+    --rating-warn: #fb923c;
+    --rating-bad: #f87171;
+
+    /* Rating background colors (darker versions for dark mode) */
+    --rating-bg-good: #166534;
+    --rating-bg-ok: #854d0e;
+    --rating-bg-warn: #9a3412;
+    --rating-bg-bad: #991b1b;
+
+    /* Zone fill colors (darker versions for dark mode) */
+    --zone-fill-good: #14532d;
+    --zone-fill-warn: #78350f;
+    --zone-fill-danger: #7f1d1d;
+}
+
+/* ============================================
+   SHARED SCREENS (crates/eulumdat-wasm/src/screen)
+   Screens written once in eulumdat-app and drawn by one renderer. Every
+   node is a <div class="ui-n ui-<kind>" data-node data-kind>; sizes are in
+   em, so a screen takes the font size of where it is mounted.
+   ============================================ */
+.ui-root {
+    color: var(--text-primary);
+    min-width: 0;
+}
+
+.ui-n {
+    min-width: 0;
+}
+
+.ui-n[hidden],
+.ui-section-body[hidden] {
+    display: none;
+}
+
+/* ---- layout */
+.ui-screen,
+.ui-col,
+.ui-list,
+.ui-section-body,
+.ui-tab-body,
+.ui-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ui-screen {
+    gap: 10px;
+}
+
+.ui-tight {
+    gap: 2px;
+}
+
+.ui-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.ui-row.ui-wrap {
+    flex-wrap: wrap;
+}
+
+.ui-row > .ui-n {
+    flex: 4 1 0;
+}
+
+.ui-row > .ui-button {
+    flex: 1 1 auto;
+}
+
+/* a row that wraps is a bar: its things keep their own size */
+.ui-row.ui-wrap > .ui-n {
+    flex: 0 1 auto;
+}
+
+.ui-row.ui-wrap > .ui-choice > .ui-control-label {
+    width: auto;
+}
+
+.ui-row.ui-wrap > .ui-choice .ui-option {
+    flex: 0 1 auto;
+}
+
+.ui-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--ui-min, 160px), 1fr));
+    gap: 8px;
+}
+
+.ui-split {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    min-height: 0;
+}
+
+.ui-split > .ui-n:first-child {
+    width: 300px;
+    flex: none;
+    overflow-y: auto;
+}
+
+.ui-split > .ui-n:last-child {
+    flex: 1;
+}
+
+@media (max-width: 640px) {
+    .ui-split {
+        flex-direction: column;
+    }
+
+    .ui-split > .ui-n:first-child {
+        width: auto;
+    }
+}
+
+.ui-screen-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ui-screen-title {
+    margin: 0;
+    font-size: 1.3em;
+}
+
+.ui-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+}
+
+.ui-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 0.83em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-align: left;
+}
+
+button.ui-section-head {
+    cursor: pointer;
+}
+
+.ui-section-mark {
+    letter-spacing: 0;
+}
+
+.ui-rule {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2px 0;
+}
+
+.ui-tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+}
+
+.ui-tab {
+    padding: 6px 10px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    font: inherit;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.ui-tab.on {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+/* ---- tones */
+.ui-tone-muted {
+    color: var(--text-secondary);
+}
+
+.ui-tone-accent {
+    color: var(--primary-color);
+}
+
+.ui-tone-good {
+    color: var(--success-color);
+}
+
+.ui-tone-warning {
+    color: var(--warning-color);
+}
+
+.ui-tone-error {
+    color: var(--error-color);
+}
+
+.ui-off {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* ---- text */
+.ui-label {
+    line-height: 1.4;
+}
+
+.ui-words {
+    white-space: pre-line;
+}
+
+.ui-label-caption {
+    font-size: 0.875em;
+}
+
+.ui-label-heading {
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+.ui-label-title {
+    font-size: 1.4em;
+    font-weight: 600;
+}
+
+.ui-label-mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-label.ui-tone-good,
+.ui-label.ui-tone-error,
+.ui-label.ui-tone-accent {
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-label.ui-tone-good,
+.ui-label.ui-tone-error {
+    font-weight: 600;
+}
+
+.ui-unit {
+    color: var(--text-secondary);
+}
+
+.ui-icon {
+    margin-right: 0.35em;
+}
+
+/* ---- controls */
+.ui-control-label {
+    color: var(--text-secondary);
+}
+
+.ui-number-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ui-number-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.92em;
+}
+
+.ui-number-text {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ui-number-slider input[type="range"] {
+    width: 100%;
+    margin: 0;
+}
+
+.ui-number-field,
+.ui-number-stepper,
+.ui-text,
+.ui-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* a choice's buttons stand beside its label when they fit in one row
+   there, else below it over the full width */
+.ui-choice {
+    flex-wrap: wrap;
+    gap: 3px 8px;
+}
+
+.ui-number-field > .ui-control-label,
+.ui-number-stepper > .ui-control-label,
+.ui-text > .ui-control-label,
+.ui-choice > .ui-control-label {
+    width: 5.8em;
+    flex: none;
+}
+
+/* a grid's cells are a form: a control's name stands over its field
+   (every renderer does so) */
+.ui-grid > .ui-number-field,
+.ui-grid > .ui-number-stepper,
+.ui-grid > .ui-text,
+.ui-grid > .ui-choice-menu {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 3px;
+}
+
+.ui-grid > .ui-number-field > .ui-control-label,
+.ui-grid > .ui-number-stepper > .ui-control-label,
+.ui-grid > .ui-text > .ui-control-label,
+.ui-grid > .ui-choice-menu > .ui-control-label {
+    width: auto;
+}
+
+.ui-field-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-field-box input,
+.ui-input,
+.ui-select,
+.ui-area {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 0.92em;
+    padding: 4px 6px;
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.ui-text_area {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ui-area {
+    width: 100%;
+    resize: vertical;
+}
+
+.ui-mono .ui-area {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.ui-invalid {
+    border-color: var(--error-color) !important;
+    outline: 1px solid var(--error-color);
+}
+
+.ui-remarks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875em;
+}
+
+.ui-remark-line {
+    display: inline-block;
+    min-width: 2.2em;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-step {
+    width: 1.9em;
+    padding: 3px 0;
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    border-radius: 4px;
+}
+
+.ui-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ui-choice-chips .ui-options {
+    gap: 4px;
+}
+
+.ui-choice-radio .ui-options {
+    flex-direction: column;
+    flex-wrap: nowrap;
+}
+
+.ui-option {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 6px;
+    white-space: nowrap;
+    font: inherit;
+    font-size: 0.92em;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    border-radius: 4px;
+}
+
+.ui-option.on {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--surface);
+}
+
+.ui-option:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.ui-swatch {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+.ui-toggle-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.96em;
+}
+
+.ui-toggle-box input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    flex: none;
+}
+
+.ui-button,
+.ui-file_pick {
+    display: flex;
+}
+
+.ui-button > .ui-btn,
+.ui-button > .ui-menu,
+.ui-button > .ui-menu > summary,
+.ui-file_pick > .ui-btn {
+    flex: 1;
+}
+
+.ui-btn {
+    padding: 5px 8px;
+    font: inherit;
+    font-size: 0.92em;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    border-radius: 4px;
+    text-align: center;
+}
+
+.ui-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.ui-button-primary > .ui-btn,
+.ui-btn-primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--surface);
+    white-space: nowrap;
+}
+
+.ui-button-danger > .ui-btn,
+.ui-btn-danger {
+    border-color: var(--error-color);
+    color: var(--error-color);
+}
+
+.ui-button-link > .ui-btn,
+.ui-btn-link {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-align: left;
+}
+
+.ui-button-plain > .ui-btn,
+.ui-btn-plain {
+    border: none;
+    background: none;
+}
+
+.ui-menu {
+    position: relative;
+}
+
+.ui-menu > summary {
+    display: block;
+    list-style: none;
+}
+
+.ui-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* a menu that cannot be used now */
+.ui-menu.is-off {
+    pointer-events: none;
+}
+
+.ui-menu.is-off > summary {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.ui-menu-group {
+    padding: 6px 8px 2px;
+    font-size: 0.82em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.ui-menu-items {
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    left: 0;
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.ui-menu-item {
+    padding: 5px 8px;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    font: inherit;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ui-menu-item:hover {
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+}
+
+/* ---- output */
+.ui-value-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 8px;
+}
+
+.ui-value-label {
+    color: var(--text-secondary);
+}
+
+.ui-value-text {
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-value-detail {
+    display: block;
+    width: 100%;
+    font-size: 0.875em;
+    color: var(--text-secondary);
+    /* a detail may have lines of its own */
+    white-space: pre-line;
+}
+
+.ui-value-card,
+.ui-value-big {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ui-value-card {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.ui-value-big .ui-value-text {
+    font-size: 1.6em;
+    font-weight: 600;
+}
+
+.ui-n.ui-notice {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.92em;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.ui-notice-title {
+    margin-bottom: 3px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.ui-notice.ui-tone-good {
+    border-left: 3px solid var(--success-color);
+}
+
+.ui-notice.ui-tone-warning {
+    border-left: 3px solid var(--warning-color);
+}
+
+.ui-notice.ui-tone-error {
+    border-left: 3px solid var(--error-color);
+}
+
+.ui-notice.ui-tone-accent {
+    border-left: 3px solid var(--primary-color);
+}
+
+.ui-notice .ui-actions {
+    margin-top: 6px;
+    justify-content: flex-start;
+}
+
+/* passing messages of a screen (the `toast` effect), at the foot of the page */
+.ui-toasts {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.ui-toast {
+    max-width: min(90vw, 520px);
+    padding: 9px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 14px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+    animation: ui-toast-in 0.18s ease-out;
+}
+
+.ui-toast.ui-tone-good {
+    border-left: 3px solid var(--success-color);
+}
+
+.ui-toast.ui-tone-warning {
+    border-left: 3px solid var(--warning-color);
+}
+
+.ui-toast.ui-tone-error {
+    border-left: 3px solid var(--error-color);
+}
+
+@keyframes ui-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-toast {
+        animation: none;
+    }
+}
+
+.ui-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.ui-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ui-bar {
+    flex: 1;
+    min-width: 60px;
+    height: 6px;
+}
+
+/* as wide as its content, never narrower than a side panel or wider than
+   the place it has */
+.ui-grid-table {
+    width: max-content;
+    min-width: min(100%, 22em);
+    max-width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875em;
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-grid-table th {
+    padding: 1px 2px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-align: left;
+}
+
+.ui-grid-table td {
+    padding: 1px 2px;
+}
+
+.ui-grid-table th + th,
+.ui-grid-table td + td {
+    padding-left: 1.2em;
+}
+
+.ui-grid-table th[data-part="sort"] {
+    cursor: pointer;
+}
+
+.ui-end {
+    text-align: right !important;
+}
+
+.ui-center {
+    text-align: center !important;
+}
+
+.ui-empty,
+/* cells to edit: fields that look like cells until they are entered */
+.ui-cell-edit {
+    padding: 0;
+}
+
+.ui-cell {
+    display: block;
+    width: 100%;
+    min-width: 3.6em;
+    box-sizing: border-box;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+}
+
+.ui-cell:hover {
+    border-color: var(--border);
+}
+
+.ui-cell:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: var(--surface);
+}
+
+/* a large table scrolls in its own box, its head and first column stay */
+.ui-n.ui-table {
+    max-height: 75vh;
+    overflow: auto;
+}
+
+.ui-grid-table.ui-edit thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
+}
+
+.ui-grid-table.ui-edit td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    font-weight: 600;
+}
+
+.ui-grid-table.ui-edit thead th:first-child {
+    left: 0;
+    z-index: 3;
+}
+
+.ui-empty-row td {
+    color: var(--text-secondary);
+}
+
+.ui-pick tbody tr {
+    cursor: pointer;
+}
+
+.ui-pick tbody tr.on {
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+}
+
+.ui-card-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ui-card-box:hover {
+    border-color: var(--primary-color);
+}
+
+.ui-card-pic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 4px;
+    overflow: hidden;
+    border-radius: 6px;
+    color: var(--text-secondary);
+}
+
+.ui-card-pic svg,
+.ui-card-pic img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+}
+
+.ui-card-icon {
+    font-size: 1.5em;
+}
+
+.ui-card-title {
+    font-weight: 600;
+}
+
+.ui-card-sub {
+    font-size: 0.875em;
+    color: var(--text-secondary);
+}
+
+.ui-badge {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.8em;
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+    color: var(--primary-color);
+}
+
+/* ---- graphics */
+.ui-graphic-stage {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    color: var(--text-secondary);
+}
+
+/* handles to drag, a camera, taps: the pointer is the graphic's */
+.ui-graphic-stage.ui-interactive {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ui-graphic-cam {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+}
+
+.ui-graphic-base {
+    width: 100%;
+    height: 100%;
+}
+
+.ui-graphic-base > svg,
+.ui-graphic-base > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-user-drag: none;
+}
+
+/* what is drawn over the base: sized in the world (svg) or on the screen */
+.ui-graphic-over,
+.ui-graphic-marks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.ui-g-dot,
+.ui-g-handle,
+.ui-g-text {
+    position: absolute;
+    transform: translate(-50%, -50%);
+}
+
+.ui-g-dot {
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+.ui-g-text {
+    white-space: nowrap;
+    line-height: 1;
+    font-style: normal;
+    transform: translate(-50%, -100%);
+}
+
+.ui-g-text.is-start {
+    transform: translate(0, -100%);
+}
+
+.ui-g-text.is-end {
+    transform: translate(-100%, -100%);
+}
+
+.ui-g-handle {
+    width: calc(2 * var(--r));
+    height: calc(2 * var(--r));
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: var(--c, var(--accent-color, #2563eb));
+    border: 1px solid rgba(15, 23, 42, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-style: normal;
+    font-size: calc(var(--r) * 1.1);
+    line-height: 1;
+}
+
+/* the one that is held or marked: a ring round it */
+.ui-g-handle.is-active,
+.ui-g-handle.is-held {
+    outline: 2px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+.ui-graphic-tools {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    gap: 3px;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.ui-graphic-stage:hover .ui-graphic-tools,
+.ui-graphic-tools:focus-within,
+.ui-graphic-tools.is-close {
+    opacity: 1;
+}
+
+.ui-graphic-tools .ui-btn {
+    min-width: 1.9em;
+    padding: 0.15em 0.4em;
+    line-height: 1.2;
+}
+
+@media (hover: none) {
+    .ui-graphic-tools {
+        opacity: 1;
+    }
+}
+
+/* the picture on the whole screen (⤢): its shape kept, centred */
+.ui-graphic:fullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    background: var(--background, #fff);
+}
+
+.ui-graphic:fullscreen .ui-graphic-stage {
+    width: min(100%, calc((100vh - 24px) * var(--ui-ar, 1)));
+    max-width: none !important;
+    max-height: none !important;
+    margin: auto;
+}
+
+.ui-graphic:fullscreen .ui-graphic-tools {
+    opacity: 1;
+}
+
+.ui-viewport-host {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+}
+
+/* ---- dialogs */
+.ui-n.ui-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+}
+
+.ui-dialog-backdrop {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.ui-dialog-sheet .ui-dialog-backdrop {
+    align-items: flex-end;
+}
+
+.ui-dialog-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(640px, 100%);
+    max-height: 100%;
+    overflow: auto;
+    padding: 14px 16px;
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.ui-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ui-dialog-title {
+    margin: 0;
+    font-size: 1.1em;
+}
+
+/* ---- one shared screen as the whole page (?screen=<route>) */
+.shell-page {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 16px clamp(12px, 3vw, 40px);
+    background: var(--background);
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.shell-back {
+    display: block;
+    max-width: 1100px;
+    margin: 0 auto 8px;
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.shell-back:hover {
+    color: var(--text-primary);
+}
+
+.shell-screen {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+/* the Light scene: its panel beside its picture */
+.shell-scene {
+    max-width: 1100px;
+    height: 76vh;
+    min-height: 480px;
+    margin: 10px auto 0;
+    gap: 10px;
+}
+
+.shell-scene-panel {
+    flex: 0 0 330px;
+    overflow-y: auto;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.shell-scene-picture {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    background: #07080a;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.shell-scene-picture canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+}
+
+.shell-scene-picture canvas.shell-scene-over {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.shell-scene-cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: #9aa4b2;
+    background: rgba(7, 8, 10, 0.92);
+}
+
+.shell-scene-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+}
+
+.shell-scene-progress div {
+    height: 100%;
+    background: var(--accent, #4f8cff);
+}
+
+.shell-scene-note {
+    position: absolute;
+    bottom: 10px;
+    max-width: 60%;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #d6dbe3;
+    background: rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shell-scene-left {
+    left: 8px;
+}
+
+.shell-scene-middle {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.shell-scene-right {
+    top: 8px;
+    bottom: auto;
+    right: 8px;
+    color: #f0c060;
+}
+
+@media (max-width: 760px) {
+    .shell-scene {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .shell-scene-panel {
+        flex: none;
+        max-height: 40vh;
+    }
+
+    .shell-scene-picture {
+        height: 60vh;
+    }
+}
+
+.shell-asked {
+    max-width: 1100px;
+    margin: 10px auto 0;
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+}
+
+.shell-asked:empty {
+    display: none;
+}
+
+/* ---- the page of shared screens stands by itself: gldf.icu's own
+   stylesheet is taken out of it (shell::mount), these are its base rules */
+.shell-page,
+.shell-page * {
+    box-sizing: border-box;
+}
+
+.shell-page {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.shell-page input,
+.shell-page select,
+.shell-page textarea {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.shell-page input::placeholder,
+.shell-page textarea::placeholder {
+    color: var(--text-muted);
+}
+
+/* ---- the page's bar (gldf-rs-wasm/src/shell): the tools, the language,
+   the appearance */
+.shell-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 1100px;
+    margin: 0 auto 10px;
+}
+
+.shell-bar .shell-back {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.shell-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.shell-tool,
+.shell-theme,
+.shell-language {
+    font: inherit;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.shell-tool-on {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.shell-missing {
+    color: var(--text-secondary);
+}
+
+/* ---- the Light scene takes the window: as wide as the page, as high as
+   what the panel above it leaves */
+.shell-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.shell-bar,
+.shell-screen,
+.shell-asked {
+    width: 100%;
+    flex: none;
+}
+
+.shell-scene {
+    width: 100%;
+    max-width: none;
+    /* (what is left, not what its panel is long) */
+    flex: 1 1 0;
+    height: auto;
+    min-height: 420px;
+}
+
+.shell-page:has(.shell-scene[style*="flex"]) {
+    height: 100vh;
+}
+
+/* every shared screen is as wide as the window gives */
+.shell-bar,
+.shell-screen,
+.shell-asked,
+.shell-back {
+    max-width: none;
+}
+
+/* ---- a shared screen inside gldf.icu's own pages (shell::embedded): the
+   page around it gives the room */
+.shared-screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.shell-embedded,
+.shell-page.shell-embedded:has(.shell-scene[style*="flex"]) {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    background: none;
+}
+
+.shell-embedded .shell-asked:empty {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .shell-scene {
+        flex: none;
+    }
+}
+
+/* The colour of a menu's chosen option (a RAL colour), beside the menu. */
+.ui-swatch-chosen {
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.6);
+    margin-right: 6px;
+    flex: none;
+}
+
+/* a menu of colours (RAL): what is chosen, and the list under it */
+.ui-pick {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-pick-chosen {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+}
+
+.ui-pick-chosen::-webkit-details-marker {
+    display: none;
+}
+
+.ui-pick-chosen::after {
+    content: "▾";
+    margin-left: auto;
+    padding-left: 6px;
+    opacity: 0.7;
+}
+
+.ui-pick-words {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-pick-list {
+    position: absolute;
+    z-index: 30;
+    left: 0;
+    min-width: 100%;
+    max-height: 22em;
+    overflow-y: auto;
+    margin-top: 2px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.ui-pick-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 3px 8px;
+    font: inherit;
+    font-size: 0.92em;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 0;
+    background: none;
+    color: var(--text-primary);
+}
+
+.ui-pick-item:hover,
+.ui-pick-item.on {
+    background: var(--primary-color);
+    color: var(--surface);
+}
+
+.ui-pick-item:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.ui-pick-group {
+    padding: 4px 8px 2px;
+    font-size: 0.8em;
+    opacity: 0.7;
+}

@@ -1,0 +1,32 @@
+# Local builds against the sibling checkouts (crates.io for everyone else).
+# Copy to `.cargo/local-siblings.toml` (git-ignored); `.cargo/config.toml`
+# includes it when it exists, so CI and `cargo publish` never see it.
+# Paths are relative to the gldf-rs folder.
+#
+# The leptos lines: the leptos-blitz native port resolves the WHOLE leptos
+# family to the local fork (branch blitz-renderer), one tachys in the graph.
+# They go when the old Leptos pages are retired.
+[patch.crates-io]
+# Sibling checkouts (eulumdat-rs, l3d-rs beside gldf-rs): local builds use
+# them instead of the crates.io versions declared above.
+eulumdat = { path = "../eulumdat-rs/crates/eulumdat" }
+eulumdat-i18n = { path = "../eulumdat-rs/crates/eulumdat-i18n" }
+eulumdat-scene = { path = "../eulumdat-rs/crates/eulumdat-scene" }
+l3d_rs = { path = "../l3d-rs/crates/l3d_rs" }
+l3d-rs-editor = { path = "../l3d-rs/crates/l3d-rs-editor" }
+l3d-rs-app = { path = "../l3d-rs/crates/l3d-rs-app" }
+# (l3d-rs-app is written against this workspace's own protocol crate: one copy)
+gldf-rs-ui = { path = "crates/gldf-rs-ui" }
+acadlisp = { path = "../acadlisp" }
+leptos = { path = "../leptos/leptos" }
+leptos_dom = { path = "../leptos/leptos_dom" }
+leptos_macro = { path = "../leptos/leptos_macro" }
+leptos_server = { path = "../leptos/leptos_server" }
+leptos_config = { path = "../leptos/leptos_config" }
+leptos_meta = { path = "../leptos/meta" }
+leptos_router = { path = "../leptos/router" }
+tachys = { path = "../leptos/tachys" }
+reactive_graph = { path = "../leptos/reactive_graph" }
+reactive_stores = { path = "../leptos/reactive_stores" }
+server_fn = { path = "../leptos/server_fn" }
+hydration_context = { path = "../leptos/hydration_context" }

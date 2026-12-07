@@ -1,0 +1,36 @@
+[package]
+name = "gldf-rs-app-ffi"
+description = "Native app bridge of the GLDF editor's shared screens (uniffi namespace `gldf_app`, C surface `gla_*`): sessions and jobs for Swift, Kotlin and C hosts"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+# the static library is what an app links; the cdylib feeds the binding
+# generator
+crate-type = ["staticlib", "cdylib", "lib"]
+name = "gldf_app"
+
+[[bin]]
+name = "gldf-app-bindgen"
+path = "bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+# the binding generator (a build tool: never in the app's library)
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+gldf-rs-app = { workspace = true, features = ["lisp", "xsd", "gallery"] }
+futures-channel = "0.3"
+resvg = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+uniffi = { version = "0.28" }
+
+[dev-dependencies]
+l3d_rs = { workspace = true }

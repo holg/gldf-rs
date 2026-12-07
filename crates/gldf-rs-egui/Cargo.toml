@@ -13,28 +13,19 @@ name = "gldf_egui"
 path = "src/lib.rs"
 crate-type = ["rlib"]
 
-[[bin]]
-name = "gldf-l3d-viewer"
-path = "src/l3d_viewer_main.rs"
-required-features = ["viewer3d"]
-
 # Full GLDF editor over the shared reducer, including the batch-convert
 # page (the former standalone gldf-batch-egui binary lives on as that
-# page). Deliberately does NOT require `viewer3d`, so it can be
-# cross-compiled without three-d — winit 0.28 (via three-d) has a
-# host-cfg'd build.rs that breaks mac→linux cross builds.
+# page).
 [[bin]]
 name = "gldf-editor-egui"
 path = "src/editor_main.rs"
 
 [features]
-default = ["persistence", "viewer3d"]
+default = ["persistence"]
 
 # Enable persistence for storing app state
 persistence = ["eframe/persistence"]
 
-# three-d based interactive L3D viewer windows (the two viewer bins).
-viewer3d = ["dep:three-d", "dep:three-d-asset"]
 
 [dependencies]
 # Core GLDF library
@@ -73,10 +64,6 @@ log.workspace = true
 # Serialization (for persistence + template editor JSON)
 serde.workspace = true
 serde_json.workspace = true
-
-# 3D rendering for L3D (using three-d with native window; `viewer3d`)
-three-d = { workspace = true, optional = true }
-three-d-asset = { workspace = true, optional = true }
 
 # File dialogs
 rfd.workspace = true

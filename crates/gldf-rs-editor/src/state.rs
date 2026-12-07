@@ -152,6 +152,145 @@ impl GldfState {
     }
 }
 
+impl GldfState {
+    /// The key `embedded_files` holds a `<File id>`'s bytes under: the id
+    /// itself, or (for a file kept at an unusual place in the archive) its
+    /// file name or path.
+    pub fn embedded_key(&self, file_id: &str) -> Option<String> {
+        if self.embedded_files.contains_key(file_id) {
+            return Some(file_id.to_string());
+        }
+        let name = &self
+            .product
+            .general_definitions
+            .files
+            .file
+            .iter()
+            .find(|f| f.id == file_id)?
+            .file_name;
+        if self.embedded_files.contains_key(name) {
+            return Some(name.clone());
+        }
+        self.embedded_files
+            .keys()
+            .find(|k| k.rsplit('/').next() == Some(name.as_str()))
+            .cloned()
+    }
+
+    /// The embedded L3D file `file_id`, opened for editing or inspection.
+    pub fn l3d_state(&self, file_id: &str) -> Result<crate::l3d::L3dState, String> {
+        let file = self
+            .product
+            .general_definitions
+            .files
+            .file
+            .iter()
+            .find(|f| f.id == file_id)
+            .ok_or_else(|| format!("no file \"{file_id}\""))?;
+        let bytes = self
+            .embedded_key(file_id)
+            .and_then(|key| self.embedded_files.get(&key))
+            .ok_or_else(|| format!("file \"{file_id}\" has no embedded content"))?;
+        crate::l3d::L3dState::from_bytes(bytes, file.file_name.clone())
+    }
+
+    /// Ids of the embedded files that are L3D geometry, in document order.
+    pub fn l3d_file_ids(&self) -> Vec<String> {
+        self.product
+            .general_definitions
+            .files
+            .file
+            .iter()
+            .filter(|f| {
+                f.content_type.eq_ignore_ascii_case("geo/l3d")
+                    || f.file_name.to_ascii_lowercase().ends_with(".l3d")
+            })
+            .filter(|f| self.embedded_key(&f.id).is_some())
+            .map(|f| f.id.clone())
+            .collect()
+    }
+
+    fn edit_l3d(&mut self, file_id: &str, action: crate::l3d::L3dAction) -> Result<(), String> {
+        use crate::l3d::L3dAction;
+        if matches!(action, L3dAction::Undo | L3dAction::Redo) {
+            return Err("undo and redo work on a standalone L3D document only".to_string());
+        }
+        let key = self
+            .embedded_key(file_id)
+            .ok_or_else(|| format!("file \"{file_id}\" has no embedded content"))?;
+        // New content for the file as a whole: it must be an L3D file.
+        if let L3dAction::Load { bytes, filename } = action {
+            crate::l3d::L3dState::from_bytes(&bytes, filename)?;
+            self.embedded_files.insert(key, bytes);
+            return Ok(());
+        }
+        let mut l3d = self.l3d_state(file_id)?;
+        // A renamed emitter must be followed into the variants.
+        let renamed_leo = match &action {
+            L3dAction::Rename { from, to } if l3d.luminaire.leo(from).is_some() => {
+                Some((from.clone(), to.clone()))
+            }
+            _ => None,
+        };
+        if !l3d.apply(action) {
+            return Err(l3d
+                .last_error
+                .unwrap_or_else(|| "the action was refused".to_string()));
+        }
+        let bytes = l3d.to_bytes()?;
+        self.embedded_files.insert(key, bytes);
+        if let Some((from, to)) = renamed_leo {
+            self.rename_emitter_object(file_id, &from, &to);
+        }
+        Ok(())
+    }
+
+    /// After a light emitting object of the L3D file `file_id` was renamed:
+    /// the variants whose model geometry is that file follow.
+    fn rename_emitter_object(&mut self, file_id: &str, from: &str, to: &str) {
+        let geometry_ids: Vec<String> = self
+            .product
+            .general_definitions
+            .geometries
+            .iter()
+            .flat_map(|g| g.model_geometry.iter())
+            .filter(|m| {
+                m.geometry_file_reference
+                    .iter()
+                    .any(|r| r.file_id == file_id)
+            })
+            .map(|m| m.id.clone())
+            .collect();
+        let variants = self
+            .product
+            .product_definitions
+            .variants
+            .iter_mut()
+            .flat_map(|v| v.variant.iter_mut());
+        for variant in variants {
+            let Some(reference) = variant
+                .geometry
+                .as_mut()
+                .and_then(|g| g.model_geometry_reference.as_mut())
+            else {
+                continue;
+            };
+            if !geometry_ids.contains(&reference.geometry_id) {
+                continue;
+            }
+            for emitter in reference.emitter_reference.iter_mut() {
+                let l3d_target = emitter
+                    .target_model_type
+                    .as_deref()
+                    .is_none_or(|t| t.eq_ignore_ascii_case("l3d"));
+                if l3d_target && emitter.emitter_object_external_name == from {
+                    emitter.emitter_object_external_name = to.to_string();
+                }
+            }
+        }
+    }
+}
+
 /// In-place dispatcher. The Yew side cloned `*self` into `new_state`,
 /// mutated, then re-wrapped in `Rc::new`; we mutate `&mut self` directly
 /// because the Leptos `RwSignal::update(|s| s.apply(action))` closure already
@@ -616,6 +755,38 @@ impl GldfState {
                     }
                 }
             }
+            GldfAction::EditL3d { file_id, action } => match self.edit_l3d(&file_id, action) {
+                Ok(()) => self.last_error = None,
+                Err(e) => {
+                    self.last_error = Some(format!("EditL3d: {e}"));
+                    self.is_modified = prev_modified;
+                }
+            },
+            GldfAction::CreateL3dFromParts {
+                filename,
+                name,
+                created,
+                parts,
+            } => {
+                let built = crate::l3d::build_l3d_from_parts(&name, &created, &parts)
+                    .and_then(|file| file.to_buffer().map_err(|e| e.to_string()));
+                match built {
+                    Ok(bytes) => {
+                        let filename = if filename.to_ascii_lowercase().ends_with(".l3d") {
+                            filename
+                        } else {
+                            format!("{filename}.l3d")
+                        };
+                        // Same path as a dropped file from here on.
+                        self.is_modified = prev_modified;
+                        self.apply(GldfAction::ImportL3dFile { bytes, filename });
+                    }
+                    Err(e) => {
+                        self.last_error = Some(format!("CreateL3dFromParts: {e}"));
+                        self.is_modified = prev_modified;
+                    }
+                }
+            }
             GldfAction::AddSimpleGeometryCuboid {
                 width_mm,
                 length_mm,
@@ -982,7 +1153,8 @@ impl GldfState {
                     .filter(|s| !s.trim().is_empty())
                     .map(|n| LocaleFoo {
                         locale: vec![Locale {
-                            language: String::new(),
+                            // in the language the texts are edited in
+                            language: self.active_language.clone(),
                             value: n.clone(),
                         }],
                     });
@@ -1073,7 +1245,8 @@ impl GldfState {
                     .filter(|s| !s.trim().is_empty())
                     .map(|n| LocaleFoo {
                         locale: vec![Locale {
-                            language: String::new(),
+                            // in the language the texts are edited in
+                            language: self.active_language.clone(),
                             value: n.clone(),
                         }],
                     });
@@ -1952,12 +2125,9 @@ impl GldfState {
                     if let Some(hc) = m.housing_colors.as_mut() {
                         if let Some(entry) = hc.housing_color.get_mut(index) {
                             entry.ral = ral;
-                            // HousingColor wraps a LocaleFoo (the complex
-                            // multi-locale type). For now we treat the action's
-                            // single language/value as the only entry — the
-                            // editor doesn't surface per-color multi-locale
-                            // input yet.
-                            entry.locale.locale = vec![Locale { language, value }];
+                            // The name in `language`; what other languages
+                            // say is kept.
+                            upsert_locale(&mut entry.locale.locale, Locale { language, value });
                         }
                     }
                 }
@@ -2014,10 +2184,9 @@ impl GldfState {
                 if let Some(m) = ensure_marketing(self, scope) {
                     if let Some(mk) = m.markets.as_mut() {
                         if let Some(entry) = mk.region.get_mut(index) {
-                            // Markets.region is a Vec<LocaleFoo>; the
-                            // editor surface only exposes one locale per
-                            // region, so we replace the inner list.
-                            entry.locale = vec![Locale { language, value }];
+                            // The region in `language`; what other
+                            // languages say is kept.
+                            upsert_locale(&mut entry.locale, Locale { language, value });
                         }
                     }
                 }
@@ -2957,4 +3126,29 @@ fn pick_initial_language(product: &GldfProduct) -> String {
     }
     let langs = collect_languages(product);
     langs.into_iter().next().unwrap_or_else(|| "en".to_string())
+}
+
+/// Set one language's text in a list of texts: the entry of that language is
+/// replaced (or added), the other languages stay. An emptied text leaves the
+/// list when another language still says something.
+fn upsert_locale(
+    list: &mut Vec<gldf_rs::gldf::header::Locale>,
+    entry: gldf_rs::gldf::header::Locale,
+) {
+    let others = list.iter().any(|l| l.language != entry.language);
+    if entry.value.is_empty() && others {
+        list.retain(|l| l.language != entry.language);
+        return;
+    }
+    match list.iter_mut().find(|l| l.language == entry.language) {
+        Some(l) => l.value = entry.value,
+        None => {
+            // a fresh entry (added empty, in no language yet) is taken over
+            if let Some(blank) = list.iter_mut().find(|l| l.value.is_empty()) {
+                *blank = entry;
+            } else {
+                list.push(entry);
+            }
+        }
+    }
 }

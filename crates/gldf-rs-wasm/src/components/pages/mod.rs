@@ -6,7 +6,6 @@
 
 pub mod applications_editor;
 pub mod applications_read;
-pub mod bevy_viewer;
 pub mod control_gear;
 pub mod custom_properties;
 pub mod electrical_editor;
@@ -46,7 +45,6 @@ pub mod variants;
 
 pub use applications_editor::ApplicationsEditorPage;
 pub use applications_read::ApplicationsReadPage;
-pub use bevy_viewer::BevyViewerPage;
 pub use control_gear::ControlGearPage;
 pub use custom_properties::CustomPropertiesPage;
 pub use electrical_editor::ElectricalEditorPage;
@@ -57,7 +55,7 @@ pub use emitters::EmittersPage;
 pub use equipment::EquipmentPage;
 pub use file_viewer::FileViewerPage;
 pub use files_list::FilesListPage;
-pub use geometries::GeometriesPage;
+pub use geometries::{EditModel, GeometriesPage};
 pub use header_dashboard::HeaderDashboardPage;
 pub use header_editor::HeaderEditorPage;
 pub use hyperlinks_editor::HyperlinksEditorPage;

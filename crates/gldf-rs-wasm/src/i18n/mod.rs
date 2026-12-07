@@ -6,8 +6,8 @@
 //! and falls back silently to the canonical (English) form when the active
 //! UI language has no entry.
 
-pub mod applications;
-pub mod light_distribution;
+pub use gldf_rs_i18n::applications;
+pub use gldf_rs_i18n::light_distribution;
 pub mod ui;
 
 // `xsd_enums` moved to `gldf_rs::validation::xsd_enums` so non-UI

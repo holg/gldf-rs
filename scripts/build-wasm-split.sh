@@ -189,6 +189,19 @@ calculate_source_hash() {
         echo "0"
         return
     fi
+    if [[ ! -d "$crate_dir/src" ]]; then
+        # A folder of crates (e.g. "crates"): the sources, manifests and
+        # locale files of every crate in it, so a change in any crate the
+        # app is built from is seen.
+        {
+            find "$crate_dir" -mindepth 3 -maxdepth 7 -type f \
+                \( -path "*/src/*" -name "*.rs" -o -path "*/locales/*.json" \) \
+                -not -path "*/target/*" -not -path "*/dist/*" -not -path "*/node_modules/*" 2>/dev/null
+            find "$crate_dir" -mindepth 2 -maxdepth 2 -type f -name "Cargo.toml" 2>/dev/null
+        } | sort | xargs cat 2>/dev/null | \
+            if command -v md5sum &> /dev/null; then md5sum | cut -c1-16; else md5 -q | cut -c1-16; fi
+        return
+    fi
     # Hash all .rs files and Cargo.toml
     find "$crate_dir/src" -name "*.rs" -type f 2>/dev/null | sort | xargs cat 2>/dev/null | \
         cat - "$crate_dir/Cargo.toml" 2>/dev/null | \
@@ -333,7 +346,12 @@ if [[ "$BUILD_BEVY" == "true" ]]; then
         echo "  Building library: $BEVY_LIBRARY"
         cargo build --lib --release $FEATURE_FLAG --target wasm32-unknown-unknown
         mkdir -p "$BEVY_OUTPUT"
-        wasm-bindgen --out-dir "$BEVY_OUTPUT" --target web \
+        # (the CLI of Cargo.lock's wasm-bindgen: another version refuses the wasm)
+        WASM_BINDGEN="wasm-bindgen"
+        if [[ -x "$SCRIPT_DIR/wasm-bindgen-cli.sh" ]]; then
+            WASM_BINDGEN="$("$SCRIPT_DIR/wasm-bindgen-cli.sh")"
+        fi
+        "$WASM_BINDGEN" --out-dir "$BEVY_OUTPUT" --target web \
             "$ROOT_DIR/target/wasm32-unknown-unknown/release/${BEVY_LIBRARY}.wasm"
 
         if command -v wasm-opt &> /dev/null && [[ -f "$BEVY_OUTPUT/${BEVY_LIBRARY}_bg.wasm" ]]; then

@@ -18,7 +18,6 @@
 
 use leptos::prelude::*;
 
-use crate::components::pages::bevy_viewer::resolve_l3d_bytes_for_geometry;
 use crate::state::use_gldf;
 use gldf_rs::LeoShape;
 use gldf_rs_editor::action::ModelEmitterBinding;
@@ -103,7 +102,7 @@ pub fn LeoPlanPicker(idx: usize, geometry_id: String) -> impl IntoView {
     });
 
     // Per-LEO assigned photometry FILE name (for the footprint label),
-    // via the same resolver the Bevy page uses.
+    // (model geometry → its file → the embedded bytes).
     let leo_photometry = Signal::derive(move || {
         state.with(|s| {
             let variant_id = s
@@ -594,4 +593,21 @@ pub fn LeoPlanPicker(idx: usize, geometry_id: String) -> impl IntoView {
             {picker_panel}
         </div>
     }
+}
+
+/// A ModelGeometry's embedded `.l3d` bytes by its id.
+fn resolve_l3d_bytes_for_geometry(
+    product: &gldf_rs::GldfProduct,
+    embedded: &std::collections::HashMap<String, Vec<u8>>,
+    geometry_id: &str,
+) -> Option<Vec<u8>> {
+    let model_geom = product
+        .general_definitions
+        .geometries
+        .as_ref()?
+        .model_geometry
+        .iter()
+        .find(|g| g.id == geometry_id)?;
+    let file_id = &model_geom.geometry_file_reference.first()?.file_id;
+    embedded.get(file_id).cloned()
 }

@@ -1,0 +1,35 @@
+[package]
+name = "gldf-rs-desktop"
+description = "The GLDF app for Windows, Linux and macOS: the shared screens of gldf-rs-app (GLDF editor, Lisp console) drawn with egui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+publish = false
+
+[lib]
+name = "gldf_rs_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gldf-app"
+path = "src/main.rs"
+
+[features]
+default = []
+
+[dependencies]
+egui = { version = "0.38", features = ["default_fonts"] }
+# the Light scene: the viewer and its path tracer on egui's wgpu device
+eulumdat-rt = { workspace = true }
+eulumdat-scene = { workspace = true, features = ["l3d"] }
+gldf-rs-app = { workspace = true, features = ["xsd", "lisp", "gallery"] }
+gldf-rs-ui = { workspace = true }
+# the renderer, the window, what the platform does for a screen
+gldf-rs-ui-egui = { workspace = true }
+# file dialogs
+rfd.workspace = true
+serde_json = { workspace = true }
+wgpu = "30"

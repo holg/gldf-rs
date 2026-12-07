@@ -4,7 +4,7 @@
 //! Now wired to the dedicated renderers:
 //! - `.ldt` / `.ies` → `LdtPanel` (goniometric diagram)
 //! - `.spd`           → `SpdPanel` (spectrum + colorimetry)
-//! - `.l3d`           → `L3dPanel` (three-d WebGL viewer)
+//! - `.l3d`           → `L3dPanel` (the model as a picture that turns)
 //! - `.tm33.xml` / IESTM33-22 / LuminaireOpticalData XML
 //!   → `Tm33Panel` (photometry + SPD in one)
 //! - `.jpg` / `.png`  → `<img>` (base64 data-url)

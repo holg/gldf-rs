@@ -16,6 +16,8 @@ use gldf_rs_editor::{
 };
 use std::path::{Path, PathBuf};
 
+mod l3d;
+
 #[derive(Parser, Debug)]
 #[command(
     name = "gldf-cli",
@@ -151,6 +153,76 @@ enum Cmd {
         #[arg(long, short = 'i')]
         input: PathBuf,
     },
+    /// Work on an L3D file: look at it, check and repair its meshes,
+    /// build one from OBJ parts, edit its structure.
+    L3d {
+        #[command(subcommand)]
+        command: L3dCmd,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum L3dCmd {
+    /// The header, the structure tree, the geometry files and what the
+    /// structure check finds.
+    Info {
+        /// `.l3d` file.
+        #[arg(long, short = 'i')]
+        input: PathBuf,
+    },
+    /// Check the meshes (`.l3d`, or the L3D files inside a `.gldf`):
+    /// faces that are not triangles, missing files, bad indices. Exit
+    /// code 1 when there are errors.
+    Doctor {
+        /// `.l3d` or `.gldf` file.
+        #[arg(long, short = 'i')]
+        input: PathBuf,
+    },
+    /// Repair what the doctor can: triangulate the meshes and keep the
+    /// face assignments in step.
+    Repair {
+        /// `.l3d` or `.gldf` file.
+        #[arg(long, short = 'i')]
+        input: PathBuf,
+        /// Where the repaired file goes (same kind as the input).
+        #[arg(long, short = 'o')]
+        output: PathBuf,
+    },
+    /// Build an `.l3d` from OBJ files: the first part is the root, every
+    /// further part hangs on it by a joint of its own.
+    New {
+        /// The luminaire's name in the header.
+        #[arg(long)]
+        name: String,
+        /// One part: `<file.obj>` or `<part-name>=<file.obj>`. A `.mtl`
+        /// of the same name beside the OBJ goes in with it.
+        #[arg(long = "part", required = true)]
+        parts: Vec<String>,
+        /// The unit of the OBJ files' coordinates.
+        #[arg(long, default_value = "mm")]
+        units: String,
+        /// A light emitting object on a part: `<part-name>=<diameter>`
+        /// (round) or `<part-name>=<size-x>x<size-y>`, in metres.
+        #[arg(long = "emitter")]
+        emitters: Vec<String>,
+        /// Creation time (`xs:dateTime`); now when left out.
+        #[arg(long)]
+        created: Option<String>,
+        #[arg(long, short = 'o')]
+        output: PathBuf,
+    },
+    /// Apply a JSON array of L3dAction (the L3D editor's reducer) to a
+    /// file: `[{"action":"Rename","data":{"from":"a","to":"b"}}, …]`.
+    Apply {
+        /// `.l3d` file.
+        #[arg(long, short = 'i')]
+        input: PathBuf,
+        /// JSON file with the actions.
+        #[arg(long, short = 's')]
+        script: PathBuf,
+        #[arg(long, short = 'o')]
+        output: PathBuf,
+    },
 }
 
 /// CLI spelling of [`GldfSchemaVersion`] for `--schema`.
@@ -210,6 +282,7 @@ pub fn run() -> Result<()> {
         Cmd::Wizard { draft, output } => cmd_wizard(draft.as_deref(), &output),
         Cmd::Validate { input, schema } => cmd_validate(&input, schema.into()),
         Cmd::DumpL3d { input } => cmd_dump_l3d(&input),
+        Cmd::L3d { command } => l3d::run(command),
     }
 }
 

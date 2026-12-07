@@ -14,7 +14,7 @@
 
 use gldf_rs::GldfProduct;
 use gldf_rs_wasm::components::{
-    ApplicationsEditorPage, ApplicationsReadPage, BevyViewerPage, BuilderWidget, ControlGearPage,
+    ApplicationsEditorPage, ApplicationsReadPage, BuilderWidget, ControlGearPage,
     CustomPropertiesPage, ElectricalEditorPage, ElectricalReadPage, EmergencyEditorPage,
     EmergencyReadPage, EmittersPage, EquipmentPage, FileViewerPage, FilesListPage, GeometriesPage,
     HeaderDashboardPage, HeaderEditorPage, HyperlinksEditorPage, HyperlinksReadPage,
@@ -41,6 +41,12 @@ use web_sys::{HtmlInputElement, HtmlSelectElement};
 pub fn run() {
     _ = console_log::init_with_level(log::Level::Debug);
     console_error_panic_hook::set_once();
+    // `?screen=<route>`: the shared screens (the editor of gldf-app) as the
+    // page; else gldf.icu's own pages
+    if let Some(route) = gldf_rs_wasm::shell::url_param("screen") {
+        gldf_rs_wasm::shell::mount(route);
+        return;
+    }
     mount_to_body(App);
 }
 
@@ -56,7 +62,6 @@ pub enum NavItem {
     Linkage,
     RawData,
     FileViewer,
-    BevyViewer,
     IfcViewer,
     // The page is routed, but no sidebar entry selects it yet.
     #[allow(dead_code)]
@@ -85,6 +90,9 @@ pub enum NavItem {
     ControlGear,
     Equipment,
     Sensors,
+    // The shared screens (gldf-app's), shown on the product loaded here
+    L3dEditor,
+    Variant3d,
 }
 
 impl NavItem {
@@ -97,7 +105,6 @@ impl NavItem {
             NavItem::Linkage => "nav-linkage",
             NavItem::RawData => "nav-raw-data",
             NavItem::FileViewer => "nav-file-viewer",
-            NavItem::BevyViewer => "nav-bevy-viewer",
             NavItem::IfcViewer => "nav-ifc-viewer",
             NavItem::Plugins => "nav-plugins",
             NavItem::Header => "nav-header",
@@ -122,6 +129,8 @@ impl NavItem {
             NavItem::ControlGear => "nav-control-gear",
             NavItem::Equipment => "nav-equipment",
             NavItem::Sensors => "nav-sensors",
+            NavItem::L3dEditor => "nav-l3d-editor",
+            NavItem::Variant3d => "nav-variant-3d",
         }
     }
 }
@@ -287,23 +296,8 @@ fn App() -> impl IntoView {
     // state.ui_language) stayed stuck on the persisted value.
     let initial_lang = state.with_untracked(|s| s.ui_language.clone());
     shell.ui_language.set(initial_lang);
-    // Expose `window.gldf_nav_3d()` so the λ Lisp REPL's build-then-
-    // animate demo can switch to the 3D Design view at the end of its
-    // run (which mounts the Bevy canvas on demand), then play the
-    // camera/tilt choreography. Mirrors `gldf_set_active_variant`.
-    if let Some(window) = web_sys::window() {
-        let nav = shell.nav;
-        let cb = wasm_bindgen::closure::Closure::wrap(Box::new(move || {
-            nav.set(NavItem::BevyViewer);
-        }) as Box<dyn Fn()>);
-        let _ = js_sys::Reflect::set(
-            &window,
-            &wasm_bindgen::JsValue::from_str("gldf_nav_3d"),
-            cb.as_ref(),
-        );
-        cb.forget();
-    }
     provide_context(shell);
+    NAV.with(|n| n.set(Some(shell.nav)));
     // Shared scope signal — see `provide_active_scope`'s docs for why
     // this is shell-level instead of per-page.
     provide_active_scope();
@@ -387,7 +381,7 @@ fn App() -> impl IntoView {
             </Show>
             <gldf_rs_wasm::components::LispPanel
                 open=shell.show_lisp
-                is_3d_view=Signal::derive(move || shell.nav.get() == NavItem::BevyViewer)
+                is_3d_view=Signal::derive(|| false)
             />
         </div>
     }
@@ -460,8 +454,8 @@ fn Sidebar() -> impl IntoView {
                     <NavItemViewStaticLabel item=NavItem::Linkage icon="🧭" label="Linkage map" badge=None has_file=Signal::derive(has_file) />
                     <NavItemView item=NavItem::RawData icon="{ }" label_key="gldf.nav.raw_data" badge=None has_file=Signal::derive(has_file) />
                     <NavItemView item=NavItem::FileViewer icon="👁" label_key="gldf.nav.file_viewer" badge=Some(Signal::derive(files_count)) has_file=Signal::derive(has_file) />
-                    <NavItemViewStaticLabel item=NavItem::BevyViewer icon="🎬" label="3D variants" badge=None has_file=Signal::derive(has_file) />
                     <NavItemView item=NavItem::IfcViewer icon="🏗️" label_key="gldf.nav.ifc_viewer" badge=None has_file=Signal::derive(has_file) />
+                    <NavItemView item=NavItem::Variant3d icon="🎬" label_key="gldf.nav.variant_3d" badge=None has_file=Signal::derive(has_file) />
                 </ul>
             </div>
 
@@ -492,6 +486,7 @@ fn Sidebar() -> impl IntoView {
                     <NavItemView item=NavItem::Emitters icon="🔆" label_key="gldf.nav.emitters" badge=Some(Signal::derive(emitters_count)) has_file=Signal::derive(has_file) />
                     <NavItemView item=NavItem::Variants icon="📦" label_key="gldf.nav.variants" badge=Some(Signal::derive(variants_count)) has_file=Signal::derive(has_file) />
                     <NavItemViewStaticLabel item=NavItem::Geometries icon="📐" label="Geometries" badge=None has_file=Signal::derive(has_file) />
+                    <NavItemView item=NavItem::L3dEditor icon="🧊" label_key="gldf.nav.l3d_editor" badge=None has_file=Signal::derive(|| true) />
                     <NavItemViewStaticLabel item=NavItem::Spectra icon="🌈" label="Spectra" badge=None has_file=Signal::derive(has_file) />
                     <NavItemViewStaticLabel item=NavItem::ControlGear icon="⚡" label="Control Gear" badge=None has_file=Signal::derive(has_file) />
                     <NavItemViewStaticLabel item=NavItem::Equipment icon="🔌" label="Equipment" badge=None has_file=Signal::derive(has_file) />
@@ -608,13 +603,15 @@ fn NavItemViewStaticLabel(
 
 #[component]
 fn MainArea() -> impl IntoView {
-    let _shell = expect_context::<ShellState>();
+    let shell = expect_context::<ShellState>();
     let state = use_gldf();
+    // (the L3D editor works on a .l3d of its own, without a product)
     let has_file = move || {
-        state.with(|s| {
-            !s.embedded_files.is_empty()
-                || s.product.product_definitions.product_meta_data.is_some()
-        })
+        shell.nav.get() == NavItem::L3dEditor
+            || state.with(|s| {
+                !s.embedded_files.is_empty()
+                    || s.product.product_definitions.product_meta_data.is_some()
+            })
     };
 
     view! {
@@ -624,177 +621,9 @@ fn MainArea() -> impl IntoView {
             } else {
                 view! { <Welcome /> }.into_any()
             }}
-            <BevyCanvasShell />
             <footer class="app-footer">
                 <p>{ "Copyright Holger Trahe - " }<a href="mailto:trahe@mac.com">{ "trahe@mac.com" }</a></p>
             </footer>
-        </div>
-    }
-}
-
-/// Persistent host for the Bevy `#bevy-canvas`. Mounted at the app
-/// shell so the Bevy WebGL context survives navigation — the user can
-/// jump to Marketing to change a HousingColor, come back to the 3D
-/// page, and the canvas is still alive with their updates.
-///
-/// We position the canvas absolutely over the main content area; CSS
-/// toggles `display` so it's visible only when the user is on
-/// [`NavItem::BevyViewer`]. The `BevyViewerPage` itself just renders
-/// the variant picker; the canvas is hoisted out of that page on
-/// purpose.
-///
-/// Hidden ≠ stopped: Bevy keeps running its render loop while the
-/// canvas is hidden. The cost (~1–2% CPU on a static scene) is the
-/// trade we pay to never have to re-create the WebGL context.
-#[component]
-fn BevyCanvasShell() -> impl IntoView {
-    let shell = expect_context::<ShellState>();
-    // Visible whenever the user is on the Bevy viewer page. We also
-    // need a `min-height` so the canvas doesn't collapse to 0 (which
-    // would freeze the render loop until the next resize event).
-    let style = move || {
-        let on_page = shell.nav.get() == NavItem::BevyViewer;
-        let display = if on_page { "block" } else { "none" };
-        format!(
-            // Leave room above for the page header (h2 + description)
-            // and the variant chips row — roughly 240px including
-            // padding. Footer needs ~60px. left/right match content
-            // padding.
-            "position: absolute; top: 280px; bottom: 60px; left: 24px; right: 24px; \
-             display: {}; border: 1px solid var(--border-color); border-radius: 6px; \
-             overflow: hidden; background: var(--bg-primary); z-index: 1;",
-            display
-        )
-    };
-
-    // Wake-up on return-to-page. While `display:none`, Bevy's `fit_canvas_to_parent`
-    // sees a 0×0 parent and the WebGL renderer stops producing new frames; the
-    // last-rendered frame stays on the canvas. When the user navigates back, the
-    // canvas reappears with its stale frame and Bevy's poll loop hasn't yet
-    // detected any timestamp change (because we don't bump it without a real
-    // data update). Result: stale-looking 3D until the user clicks/touches.
-    //
-    // Fix: on the `not-on-page → on-page` transition, (1) dispatch a window
-    // resize so Bevy's fit_canvas_to_parent recomputes, and (2) bump the
-    // `gldf_timestamp` so `poll_gldf_changes` re-spawns the scene on its next
-    // Update tick. Both are idempotent — re-bumping the timestamp with the
-    // current data is harmless, and a synthetic resize is what window resizes
-    // do anyway.
-    Effect::new(move |prev_on_page: Option<bool>| {
-        let on_page = shell.nav.get() == NavItem::BevyViewer;
-        let was_on_page = prev_on_page.unwrap_or(false);
-        if on_page && !was_on_page {
-            wake_bevy_canvas();
-        }
-        on_page
-    });
-
-    view! {
-        <div style=style>
-            <canvas
-                id="bevy-canvas"
-                style="width: 100%; height: 100%; display: block;"
-                // Suppress the browser's right-click context menu over
-                // the canvas. Without this, right-mouse-down enters
-                // Bevy's mouse-look mode, but the subsequent mouse-up
-                // is swallowed by the native context menu — Bevy never
-                // sees the release, so `MouseButton::Right.pressed()`
-                // stays true forever and the camera keeps following
-                // every mouse move.
-                on:contextmenu=move |ev| ev.prevent_default()
-            ></canvas>
-            <BevyKeyboardHelp />
-        </div>
-    }
-}
-
-/// Force the Bevy renderer to redraw the next frame after the canvas
-/// transitions from hidden to visible. Two nudges, both cheap:
-///
-/// * **Window resize event** — Bevy's `fit_canvas_to_parent` listens
-///   on window resize; firing a synthetic one makes it re-measure the
-///   newly-visible canvas parent.
-/// * **gldf_timestamp bump** — the in-Bevy poll system keys on this
-///   localStorage value; bumping it on every visibility transition
-///   triggers a `poll_gldf_changes` re-spawn that paints a fresh frame.
-fn wake_bevy_canvas() {
-    let Some(window) = web_sys::window() else {
-        return;
-    };
-    // Bump the timestamp so the poll system fires on the next Update.
-    // Using `performance.now()` keeps the values monotonic without
-    // pulling `js_sys::Date::now()` (which is fine here, but matches
-    // bevy-loader.js's existing convention).
-    if let Ok(Some(storage)) = window.local_storage() {
-        let perf = window.performance().map(|p| p.now()).unwrap_or(0.0);
-        let _ = storage.set_item("gldf_timestamp", &format!("{perf}"));
-    }
-    // Synthetic resize — Bevy's web backend listens here for
-    // `fit_canvas_to_parent`. `Event::new("resize")` is enough; we
-    // don't need the `bubbles` flag because window is the dispatch
-    // target for the listener.
-    if let Ok(event) = web_sys::Event::new("resize") {
-        let _ = window.dispatch_event(&event);
-    }
-}
-
-/// Floating "[?]" button + collapsible cheat-sheet overlay for the
-/// Bevy viewer's keyboard shortcuts. Sits in the bottom-right of the
-/// canvas region so it doesn't fight the variant picker above.
-#[component]
-fn BevyKeyboardHelp() -> impl IntoView {
-    let open = RwSignal::new(false);
-    let toggle = move |_| open.set(!open.get());
-
-    let panel_style = move || {
-        if open.get() {
-            "position: absolute; bottom: 56px; right: 12px; \
-             background: rgba(20, 20, 24, 0.92); color: white; \
-             border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; \
-             padding: 10px 14px; font-size: 12px; line-height: 1.6; \
-             box-shadow: 0 4px 16px rgba(0,0,0,0.4); z-index: 3; \
-             min-width: 220px;"
-                .to_string()
-        } else {
-            "display: none;".to_string()
-        }
-    };
-    view! {
-        <button
-            type="button"
-            on:click=toggle
-            title="Show keyboard shortcuts"
-            style="position: absolute; bottom: 12px; right: 12px; z-index: 4; \
-                   width: 32px; height: 32px; border-radius: 50%; border: none; \
-                   background: rgba(20, 20, 24, 0.8); color: white; cursor: pointer; \
-                   font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.4);"
-        >
-            { "?" }
-        </button>
-        <div style=panel_style>
-            <strong style="display: block; margin-bottom: 6px;">{ "Keyboard shortcuts" }</strong>
-            <div>{ "R · reset view (or Home)" }</div>
-            <div>{ "P · toggle photometric solid" }</div>
-            <div>{ "L · toggle luminaire mesh" }</div>
-            <div>{ "H · toggle shadows" }</div>
-            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15);">
-                <strong>{ "Camera (first-person):" }</strong>
-            </div>
-            <div>{ "W A S D · move (or arrows)" }</div>
-            <div>{ "Q · down      E · up" }</div>
-            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15);">
-                <strong>{ "Scene type:" }</strong>
-            </div>
-            <div>{ "1 · Room      2 · Road" }</div>
-            <div>{ "3 · Parking   4 · Outdoor" }</div>
-            <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15);">
-                <strong>{ "Mouse:" }</strong>
-            </div>
-            <div>{ "Right-drag · look" }</div>
-            <div>{ "Wheel · zoom (FOV)" }</div>
-            <div style="margin-top: 6px; font-size: 11px; opacity: 0.7;">
-                { "Click on the canvas first to focus, then use keys." }
-            </div>
         </div>
     }
 }
@@ -858,7 +687,7 @@ fn Toolbar() -> impl IntoView {
         // Drive both sources of truth:
         //   - shell.ui_language: feeds the sidebar + banner labels.
         //   - GldfState.ui_language: feeds pages that read from the reducer
-        //     (Marketing housing colors, BevyViewer, anything calling
+        //     (Marketing housing colors, anything calling
         //     `state.with(|s| s.ui_language.clone())`).
         // Dispatching SetUiLanguage also writes to localStorage via the
         // reducer's `lang_store.store(..)` hook — without this, the next
@@ -1017,7 +846,6 @@ fn ContentBody() -> impl IntoView {
                     }
                     NavItem::Files => view! { <FilesListPage editable=edit /> }.into_any(),
                     NavItem::FileViewer => view! { <FileViewerPage /> }.into_any(),
-                    NavItem::BevyViewer => view! { <BevyViewerPage /> }.into_any(),
                     NavItem::IfcViewer => view! { <IfcViewerPage /> }.into_any(),
                     NavItem::LightSources => view! { <LightSourcesPage editable=edit /> }.into_any(),
                     NavItem::Emitters => view! { <EmittersPage editable=edit /> }.into_any(),
@@ -1030,7 +858,17 @@ fn ContentBody() -> impl IntoView {
                     NavItem::Plugins => view! { <PluginsPage /> }.into_any(),
                     NavItem::Builder => view! { <BuilderWidget /> }.into_any(),
                     NavItem::Spectra => view! { <SpdViewer /> }.into_any(),
-                    NavItem::Geometries => view! { <GeometriesPage editable=edit /> }.into_any(),
+                    NavItem::Geometries => {
+                        // a model's "Edit 3D model": the L3D editor on its file
+                        let nav_signal = shell.nav;
+                        let edit_model: gldf_rs_wasm::components::EditModel = Arc::new(move |file_id: String| {
+                            *WANTED_MODEL.lock().unwrap_or_else(|e| e.into_inner()) = Some(file_id);
+                            nav_signal.set(NavItem::L3dEditor);
+                        });
+                        view! { <GeometriesPage editable=edit edit_model=edit_model /> }.into_any()
+                    }
+                    NavItem::L3dEditor => view! { <SharedScreenPage route="l3d" /> }.into_any(),
+                    NavItem::Variant3d => view! { <SharedScreenPage route="gldf-3d-panel" /> }.into_any(),
                     NavItem::Marketing => view! { <MarketingEditorPage /> }.into_any(),
                     NavItem::ControlGear => view! { <ControlGearPage editable=edit /> }.into_any(),
                     NavItem::Equipment => view! { <EquipmentPage editable=edit /> }.into_any(),
@@ -1043,6 +881,119 @@ fn ContentBody() -> impl IntoView {
                     other => view! { <PlaceholderPage item=other /> }.into_any(),
                 }
             }}
+        </div>
+    }
+}
+
+/// A shared screen (gldf-app's: the L3D editor, the 3D view) on the product
+/// loaded here. The product goes into the shared app's document when the
+/// page opens, and comes back after each thing done on the screen, so the
+/// other pages, undo and the export see what was edited there.
+thread_local! {
+    /// The page shown, for what is loaded outside a component (a dropped
+    /// `.l3d` opens the L3D editor).
+    static NAV: std::cell::Cell<Option<RwSignal<NavItem>>> = const { std::cell::Cell::new(None) };
+}
+
+/// A `.l3d` was opened on its own (dropped on the page): the L3D editor's
+/// page shows it, not the product's model.
+static L3D_ALONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The model file "Edit 3D model" was pressed on (the L3D editor's page
+/// takes it when it opens).
+static WANTED_MODEL: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+#[component]
+fn SharedScreenPage(route: &'static str) -> impl IntoView {
+    use gldf_rs_app::screens::gldf::GldfDoc;
+    use std::sync::Mutex;
+
+    let state = use_gldf();
+    let shell = expect_context::<ShellState>();
+    let app = gldf_rs_wasm::shell::app();
+    let doc = app.kept::<Mutex<GldfDoc>>("gldf");
+    let has_file = state.with_untracked(|s| {
+        !s.embedded_files.is_empty() || s.product.product_definitions.product_meta_data.is_some()
+    });
+    // the 3D model of the product: the one asked for on the Geometries
+    // page, else its first model geometry's file
+    let wanted = WANTED_MODEL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .take();
+    let alone = route == "l3d" && L3D_ALONE.swap(false, std::sync::atomic::Ordering::Relaxed);
+    let l3d = state.with_untracked(|s| {
+        let files: Vec<String> = s
+            .product
+            .general_definitions
+            .geometries
+            .as_ref()
+            .map(|g| {
+                g.model_geometry
+                    .iter()
+                    .filter_map(|m| m.geometry_file_reference.first().map(|r| r.file_id.clone()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        wanted
+            .filter(|w| route == "l3d" && files.contains(w))
+            .or_else(|| files.first().cloned())
+    });
+    let rev = {
+        let mut d = doc.lock().unwrap_or_else(|e| e.into_inner());
+        d.state = state.get_untracked();
+        d.open = has_file;
+        d.rev += 1;
+        d.rev
+    };
+    app.touch();
+
+    let mut link = Vec::new();
+    if alone {
+        // (the .l3d dropped on the page is the app's L3D document already)
+    } else if route == "l3d" {
+        match &l3d {
+            Some(file_id) => link.push(("gldf_file".to_string(), file_id.clone())),
+            // (a model of another product is not this one's)
+            None => gldf_rs_app::screens::l3d::forget_bound(&app),
+        }
+    } else {
+        link.push(("view".to_string(), "scene".to_string()));
+    }
+    let seen = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(rev));
+    let embed = gldf_rs_wasm::shell::Embed {
+        language: shell.ui_language.into(),
+        changed: std::sync::Arc::new(move || {
+            let edited = {
+                let d = doc.lock().unwrap_or_else(|e| e.into_inner());
+                let before = seen.swap(d.rev, std::sync::atomic::Ordering::Relaxed);
+                (before != d.rev).then(|| d.state.clone())
+            };
+            if let Some(edited) = edited {
+                state.set(edited);
+            }
+        }),
+        // (the product's own pages are this page's)
+        navigate: std::sync::Arc::new(move |to: &str| {
+            shell.nav.set(match to {
+                "l3d" => NavItem::L3dEditor,
+                "gldf" => NavItem::Geometries,
+                _ => NavItem::Variant3d,
+            });
+            true
+        }),
+    };
+    let note = (route == "l3d" && !alone && has_file && l3d.is_none()).then(|| {
+        view! {
+            <p class="privacy-note" style="margin: 0 0 12px;">
+                { move || ui_t("gldf.nav.no_l3d", &shell.ui_language.get()) }
+            </p>
+        }
+    });
+    view! {
+        <div class="shared-screen" data-testid=format!("shared-{route}")>
+            { note }
+            { gldf_rs_wasm::shell::embedded(route, link, embed) }
         </div>
     }
 }
@@ -1515,7 +1466,21 @@ async fn fetch_bytes(path: &str) -> Result<Vec<u8>, String> {
 
 fn try_load(state: GldfContext, filename: &str, bytes: Vec<u8>) -> anyhow::Result<()> {
     let lower = filename.to_lowercase();
-    if lower.ends_with(".gldf") {
+    if lower.ends_with(".l3d") {
+        // a 3D model on its own: the L3D editor, without a GLDF product
+        let nav = NAV.with(|n| n.get());
+        if nav.is_some_and(|n| n.get_untracked() == NavItem::L3dEditor) {
+            // (dropped on the editor itself: its screen has taken it)
+            return Ok(());
+        }
+        gldf_rs_app::screens::l3d::open_in_app(&gldf_rs_wasm::shell::app(), filename, &bytes)
+            .map_err(|e| anyhow::anyhow!(e))?;
+        L3D_ALONE.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(nav) = nav {
+            nav.set(NavItem::L3dEditor);
+        }
+        Ok(())
+    } else if lower.ends_with(".gldf") {
         let fb = GldfProduct::load_gldf_from_buf_all(bytes)?;
         let embedded_files: HashMap<String, Vec<u8>> = fb
             .files
@@ -1605,6 +1570,8 @@ fn nav_item_label_key(item: NavItem) -> Option<&'static str> {
         NavItem::Emitters => "gldf.nav.emitters",
         NavItem::Variants => "gldf.nav.variants",
         NavItem::Sensors => "gldf.nav.sensors",
+        NavItem::L3dEditor => "gldf.nav.l3d_editor",
+        NavItem::Variant3d => "gldf.nav.variant_3d",
         NavItem::Builder
         | NavItem::Linkage
         | NavItem::Spectra
@@ -1614,7 +1581,6 @@ fn nav_item_label_key(item: NavItem) -> Option<&'static str> {
         | NavItem::Pictures
         | NavItem::Emergency
         | NavItem::CustomProperties
-        | NavItem::BevyViewer
         | NavItem::Marketing
         | NavItem::ControlGear
         | NavItem::Equipment => return None,
@@ -1636,7 +1602,6 @@ fn static_nav_label(item: NavItem) -> &'static str {
         NavItem::ControlGear => "Control Gear",
         NavItem::Equipment => "Equipment",
         NavItem::Sensors => "Sensors",
-        NavItem::BevyViewer => "3D variants",
         _ => "",
     }
 }

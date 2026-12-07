@@ -26,7 +26,7 @@ This crate relies on excellent Rust libraries for the heavy lifting:
 | [gldf-rs](https://crates.io/crates/gldf-rs) | Core GLDF parsing and manipulation |
 | [l3d-rs](https://crates.io/crates/l3d_rs) | L3D 3D model format parsing |
 | [eulumdat](https://crates.io/crates/eulumdat) | Eulumdat/LDT photometry file parsing |
-| [three-d](https://crates.io/crates/three-d) | WebGL 3D rendering |
+| [eulumdat-scene](https://crates.io/crates/eulumdat-scene) / [eulumdat-rt](https://crates.io/crates/eulumdat-rt) | 3D: the model's picture, the Light scene |
 | [yew](https://crates.io/crates/yew) | Reactive web framework |
 
 ## Live Demo

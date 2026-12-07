@@ -20,6 +20,8 @@
 pub mod action;
 pub mod batch;
 pub mod emitter_draft;
+/// The L3D reducer: the crate `l3d-rs-editor` of l3d-rs.
+pub use l3d_rs_editor as l3d;
 pub mod script;
 pub mod state;
 pub mod ui_language;
@@ -33,6 +35,7 @@ pub use batch::{collect_inputs, run_batch, BatchEvent, BatchJob, FileReport};
 pub use batch::{process_one, BatchOptions, BatchOutput, BatchTemplate, TemplateDraft};
 pub use batch::{register_container_converter, ContainerConverter, ConvertedContainer};
 pub use emitter_draft::EmitterDraft;
+pub use l3d::{FaceSpan, JointAxis, L3dAction, L3dPartInput, L3dState};
 #[cfg(not(target_arch = "wasm32"))]
 pub use script::FsResolver;
 pub use script::{apply_script, expand_file_refs, FileResolver, MemoryResolver};

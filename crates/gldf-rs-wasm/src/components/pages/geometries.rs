@@ -7,8 +7,16 @@ use crate::components::edit_util::event_i32;
 use crate::state::{use_gldf, GldfAction};
 use leptos::prelude::*;
 
+/// What a model's "Edit 3D model" button calls, with the model's file id.
+pub type EditModel = std::sync::Arc<dyn Fn(String) + Send + Sync>;
+
 #[component]
-pub fn GeometriesPage(#[prop(default = false)] editable: bool) -> impl IntoView {
+pub fn GeometriesPage(
+    #[prop(default = false)] editable: bool,
+    /// Opens the visual editor (the L3D editor) on a model's file.
+    #[prop(optional)]
+    edit_model: Option<EditModel>,
+) -> impl IntoView {
     let state = use_gldf();
 
     // Pending form fields for the "+ Add Cuboid" / "+ Add Cylinder"
@@ -168,6 +176,17 @@ pub fn GeometriesPage(#[prop(default = false)] editable: bool) -> impl IntoView 
                                                 <li style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px; font-size: 12px;">
                                                     <span style="font-family: var(--font-mono); color: var(--text-secondary);">{ mg.id.clone() }</span>
                                                     <span>{ format!("→ file: {}", file_id) }</span>
+                                                    { edit_model.clone().filter(|_| !file_id.is_empty()).map(|open| {
+                                                        let file_id = file_id.clone();
+                                                        let label = crate::i18n::ui::t(
+                                                            "gldf.nav.edit_3d_model",
+                                                            &state.with_untracked(|s| s.ui_language.clone()),
+                                                        );
+                                                        view! {
+                                                            <button type="button" class="btn btn-secondary" data-testid="edit-3d-model"
+                                                                on:click=move |_| open(file_id.clone())>{ label }</button>
+                                                        }
+                                                    }) }
                                                 </li>
                                             }
                                         }).collect::<Vec<_>>()}

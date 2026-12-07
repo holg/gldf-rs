@@ -27,8 +27,7 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Build the native desktop apps: egui editor + three-d L3D viewer, CLI,
-  # TUI and the Bevy 3D viewer. Bin names match crates/*/Cargo.toml —
+  # Build the native desktop apps: egui editor, CLI and TUI. Bin names match crates/*/Cargo.toml —
   # the old `gldf-viewer-egui` target no longer exists.
   #
   # NOTE: the workspace's sibling path deps (../eulumdat-rs, ../l3d-rs,
@@ -60,14 +59,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      # Local builds take sibling checkouts through [patch.crates-io] (the last
-      # section of Cargo.toml); CI and releases use the crates.io versions.
-      - name: Remove the local patch section
-        shell: python
-        run: |
-          import re, pathlib
-          p = pathlib.Path("Cargo.toml")
-          p.write_text(re.sub(r'\n\[patch\.crates-io\].*', '\n', p.read_text(), flags=re.DOTALL))
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -80,8 +71,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev libasound2-dev libudev-dev libwayland-dev
 
-      - name: Build gldf-editor-egui + gldf-l3d-viewer
-        run: cargo build --release -p gldf-rs-egui --bin gldf-editor-egui --bin gldf-l3d-viewer --target ${{ matrix.target }}
+      - name: Build gldf-editor-egui
+        run: cargo build --release -p gldf-rs-egui --bin gldf-editor-egui --target ${{ matrix.target }}
 
       - name: Build gldf-cli
         run: cargo build --release -p gldf-rs-cli --bin gldf-cli --target ${{ matrix.target }}
@@ -89,14 +80,11 @@ jobs:
       - name: Build gldf-edit (TUI)
         run: cargo build --release -p gldf-rs-tui --bin gldf-edit --target ${{ matrix.target }}
 
-      - name: Build gldf-bevy-viewer
-        run: cargo build --release -p gldf-bevy --bin gldf-bevy-viewer --target ${{ matrix.target }}
-
       - name: Prepare artifacts
         shell: bash
         run: |
           mkdir -p artifacts/desktop
-          for bin in gldf-editor-egui gldf-l3d-viewer gldf-cli gldf-edit gldf-bevy-viewer; do
+          for bin in gldf-editor-egui gldf-cli gldf-edit; do
             cp "target/${{ matrix.target }}/release/${bin}${{ matrix.ext }}" \
                "artifacts/desktop/${bin}-${{ matrix.suffix }}${{ matrix.ext }}"
           done
@@ -112,14 +100,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Local builds take sibling checkouts through [patch.crates-io] (the last
-      # section of Cargo.toml); CI and releases use the crates.io versions.
-      - name: Remove the local patch section
-        shell: python
-        run: |
-          import re, pathlib
-          p = pathlib.Path("Cargo.toml")
-          p.write_text(re.sub(r'\n\[patch\.crates-io\].*', '\n', p.read_text(), flags=re.DOTALL))
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -189,14 +169,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      # Local builds take sibling checkouts through [patch.crates-io] (the last
-      # section of Cargo.toml); CI and releases use the crates.io versions.
-      - name: Remove the local patch section
-        shell: python
-        run: |
-          import re, pathlib
-          p = pathlib.Path("Cargo.toml")
-          p.write_text(re.sub(r'\n\[patch\.crates-io\].*', '\n', p.read_text(), flags=re.DOTALL))
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -252,14 +224,6 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      # Local builds take sibling checkouts through [patch.crates-io] (the last
-      # section of Cargo.toml); CI and releases use the crates.io versions.
-      - name: Remove the local patch section
-        shell: python
-        run: |
-          import re, pathlib
-          p = pathlib.Path("Cargo.toml")
-          p.write_text(re.sub(r'\n\[patch\.crates-io\].*', '\n', p.read_text(), flags=re.DOTALL))
 
       - name: Determine version
         id: version
@@ -288,7 +252,7 @@ jobs:
         run: |
           mkdir -p release-assets
 
-          # desktop binaries (egui editor, L3D viewer, CLI, TUI, Bevy viewer)
+          # desktop binaries (egui editor, CLI, TUI)
           for dir in artifacts/desktop-*/; do
             cp "$dir"/* release-assets/ 2>/dev/null || true
           done

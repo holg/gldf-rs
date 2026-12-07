@@ -1,0 +1,13 @@
+# Local builds use the sibling checkouts (../eulumdat-rs, ../l3d-rs …) when
+# `.cargo/local-siblings.toml` exists (git-ignored; template:
+# `.cargo/local-siblings.example.toml`). Without it, crates.io.
+include = [{ path = "local-siblings.toml", optional = true }]
+
+# web_sys_unstable_apis: wgpu 30 (Bevy 0.20) uses `web_sys::VideoFrame`, which
+# web-sys keeps behind this cfg since 0.3.106 (wasm-bindgen 0.2.129, the pin
+# shared with eulumdat-rs).
+[target.wasm32-unknown-unknown]
+# simd128: the Light scene's CPU tracer (the fallback without WebGPU) and
+# the software model picture are number work; every browser with WebGPU or
+# WebAssembly 2 has it (the same flag as eulumdat-rs).
+rustflags = ["-C", "target-feature=+simd128", "--cfg=web_sys_unstable_apis"]

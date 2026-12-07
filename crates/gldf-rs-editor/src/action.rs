@@ -204,6 +204,25 @@ pub enum GldfAction {
         bytes: Vec<u8>,
         filename: String,
     },
+    /// Edit an embedded L3D file in place: the bytes of `<File id=file_id>`
+    /// go through the L3D reducer ([`crate::L3dState`]) and are written
+    /// back when the action took effect. Renaming a light emitting object
+    /// also renames it in the variants that bind an emitter to it.
+    /// `L3dAction::Load` replaces the file's content as a whole; `Undo`
+    /// and `Redo` are refused here (an embedded file has no history).
+    EditL3d {
+        file_id: String,
+        action: crate::l3d::L3dAction,
+    },
+    /// Build an L3D file from OBJ parts and import it like
+    /// [`GldfAction::ImportL3dFile`]: embedded `<File>` plus
+    /// `<ModelGeometry>`. `created` is the `xs:dateTime` for its header.
+    CreateL3dFromParts {
+        filename: String,
+        name: String,
+        created: String,
+        parts: Vec<crate::l3d::L3dPartInput>,
+    },
     /// Register a new `<SimpleGeometry>` with a single Cuboid child.
     /// Dimensions are in millimetres (matches XSD). Auto-generates an
     /// id; the new id ends up as the last entry in

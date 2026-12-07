@@ -34,6 +34,11 @@
 //! assert_eq!(t.t("gldf.totally.made.up", "en"), None);
 //! ```
 
+/// The schema's application areas in the app's languages.
+pub mod applications;
+/// The schema's light distributions in the app's languages.
+pub mod light_distribution;
+
 use gldf_rs::i18n::Translator;
 use std::collections::HashMap;
 

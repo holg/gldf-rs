@@ -34,6 +34,10 @@ gldf-rs-editor = { workspace = true }
 # Lisp scripting engine (acadlisp + gldf-rs glue). Drives the floating
 # REPL overlay in the WASM editor.
 gldf-rs-lisp = { workspace = true }
+# The shared screens (the GLDF editor of gldf-app) and their renderer's needs.
+gldf-rs-app = { workspace = true, features = ["xsd", "lisp", "gallery"] }
+# files picked in a shared screen wait in the renderer (not Send by type)
+send_wrapper = "0.6"
 acadlisp = { workspace = true }
 
 # Error handling
@@ -43,6 +47,11 @@ anyhow.workspace = true
 base64.workspace = true
 eulumdat.workspace = true
 eulumdat-i18n.workspace = true
+# the Light scene (the 3D view of the shared screens): the tracer on WebGPU,
+# on the CPU without one
+eulumdat-rt = { workspace = true }
+eulumdat-scene = { workspace = true, features = ["l3d"] }
+wgpu = { version = "30", default-features = false, features = ["wgsl", "webgpu"] }
 gldf-rs-i18n.workspace = true
 gloo = { workspace = true, features = ["futures"] }
 
@@ -52,8 +61,6 @@ l3d_rs.workspace = true
 reqwest-wasm.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-three-d.workspace = true
-three-d-asset.workspace = true
 wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true
 zip.workspace = true
@@ -78,15 +85,70 @@ leptos_router = { workspace = true }
 [dependencies.web-sys]
 workspace = true
 features = [
-    "File",
-    "DragEvent",
+    "Blob",
+    "BlobPropertyBag",
+    "CanvasRenderingContext2d",
+    "Clipboard",
+    "ClipboardEvent",
+    "CompositionEvent",
+    "CssStyleDeclaration",
     "DataTransfer",
-    "HtmlSelectElement",
-    "HtmlCanvasElement",
-    "Window",
+    "DataTransferItem",
+    "DataTransferItemList",
     "Document",
+    "DomRect",
+    "DragEvent",
+    "Element",
+    "Event",
+    "EventTarget",
+    "File",
+    "FileList",
+    "FilePropertyBag",
+    "FileReader",
+    "FocusEvent",
+    "Headers",
+    "History",
+    "HtmlAnchorElement",
+    "HtmlCanvasElement",
     "HtmlCollection",
+    "HtmlElement",
+    "HtmlImageElement",
+    "HtmlInputElement",
+    "HtmlSelectElement",
+    "HtmlTextAreaElement",
+    "ImageBitmap",
+    "ImageData",
+    "InputEvent",
+    "KeyboardEvent",
+    "Location",
+    "MediaQueryList",
+    "MouseEvent",
+    "Navigator",
+    "NodeList",
+    "Performance",
+    "PointerEvent",
+    "Request",
+    "RequestInit",
+    "RequestMode",
+    "Response",
+    "Storage",
+    "Url",
+    "UrlSearchParams",
+    "WebGl2RenderingContext",
+    "WebGlBuffer",
+    "WebGlProgram",
+    "WebGlRenderingContext",
+    "WebGlShader",
+    "WebGlUniformLocation",
+    "WheelEvent",
+    "Window",
+    "console",
 ]
 
 [dev-dependencies]
 wasm-bindgen-test.workspace = true
+
+# (web-sys keeps some canvas signatures behind this cfg; .cargo/config.toml
+# sets it for wasm32)
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(web_sys_unstable_apis)'] }

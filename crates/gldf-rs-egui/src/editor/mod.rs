@@ -6,9 +6,6 @@
 //! [`GldfAction`], so this frontend is only widgets + dispatch. The
 //! sidebar/page layout follows the WASM editor; labels come from
 //! `gldf-rs-i18n` with the same `gldf.nav.*` / `gldf.header.*` keys.
-//!
-//! Deliberately NOT dependent on three-d (`viewer3d` feature), so this
-//! binary cross-builds like `gldf-batch-egui`.
 
 mod leo_picker;
 mod pages;

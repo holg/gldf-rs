@@ -360,7 +360,7 @@ pub fn make_uuid_v4_public() -> String {
 ///
 /// On native: `std::time::SystemTime::now()`. On `wasm32-unknown-unknown`
 /// that panics because std has no clock; instead we use the JS `Date.now()`
-/// epoch milliseconds via web_sys. Failing both, returns 0 — the PRNG
+/// epoch milliseconds via js_sys. Failing both, returns 0 — the PRNG
 /// still de-duplicates within a process via the atomic counter, just
 /// not across processes.
 // The `return` is the tail only on native; on wasm32 the other block follows.
@@ -376,15 +376,10 @@ fn time_seed_ns() -> u64 {
     }
     #[cfg(target_arch = "wasm32")]
     {
-        // `js_sys::Date::now()` returns epoch milliseconds as f64.
-        // The web_sys::window() guard ensures we don't try this in a
-        // pre-DOM context (web workers without `self`, off-thread tests,
-        // etc.) — outside a browser window we'd panic on the JS shim.
-        if web_sys::window().is_some() {
-            let ms = js_sys::Date::now();
-            return (ms * 1_000_000.0) as u64;
-        }
-        0
+        // `js_sys::Date::now()` returns epoch milliseconds as f64. `Date`
+        // is a global of every JS context (window, worker, node), so no
+        // `web_sys::window()` check and no web-sys in this crate.
+        (js_sys::Date::now() * 1_000_000.0) as u64
     }
 }
 

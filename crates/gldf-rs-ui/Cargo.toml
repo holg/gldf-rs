@@ -1,0 +1,26 @@
+[package]
+name = "gldf-rs-ui"
+description = "Screens described once, drawn everywhere: the UI protocol (nodes, events, patches, effects) shared by gldf.icu and the native GLDF apps, wire-compatible with eulumdat-rs's Candelabra"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["lighting", "gldf", "ui"]
+categories = ["gui"]
+
+[features]
+# The gallery: every node kind in its usual forms (a renderer's test screen;
+# `tests/golden/` is its wire form).
+gallery = []
+
+[dependencies]
+# the app's languages as a screen's environment holds them
+eulumdat-i18n = { workspace = true }
+serde = { workspace = true, features = ["derive", "std"] }
+serde_json = { workspace = true }
+
+[[test]]
+name = "protocol_golden"
+required-features = ["gallery"]

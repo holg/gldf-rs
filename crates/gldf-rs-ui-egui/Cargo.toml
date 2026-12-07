@@ -1,0 +1,43 @@
+[package]
+name = "gldf-rs-ui-egui"
+description = "The egui renderer of the gldf-rs-ui screen protocol: shared screens drawn with egui, with a window (winit, wgpu) and what a desktop app does for its screens"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["lighting", "gldf", "egui", "ui"]
+categories = ["gui"]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# egui without eframe: the window (winit) and the GPU (wgpu) are the app's
+# own
+egui = { version = "0.38", features = ["default_fonts"] }
+egui-wgpu = { version = "0.38", default-features = false }
+egui-winit = { version = "0.38", default-features = false, features = ["clipboard", "links", "wayland", "x11"] }
+# the system's fonts for what egui's own lack (Chinese, emoji, symbols)
+egui_system_font_provider = "0.38"
+fontdb = "0.23"
+# the protocol: what a screen is made of
+gldf-rs-ui = { workspace = true }
+image = { workspace = true }
+pollster = "0.4"
+# SVG resources → pixels
+resvg = "0.44"
+# file dialogs
+rfd.workspace = true
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true }
+# which of the system's fonts draw the marks and subscripts the texts use
+ttf-parser = "0.25"
+wgpu = "30"
+winit = "0.30"
+
+[dev-dependencies]
+# the screens driven through their accessibility tree
+egui_kittest = "0.38"
+gldf-rs-ui = { workspace = true, features = ["gallery"] }

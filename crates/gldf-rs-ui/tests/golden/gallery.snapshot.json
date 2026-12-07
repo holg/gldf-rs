@@ -1,0 +1,1804 @@
+{
+  "dialog": [
+    {
+      "c": [
+        "ask/~0",
+        "ask/answer"
+      ],
+      "id": "ask",
+      "k": "dialog",
+      "label": "A dialog",
+      "p": {
+        "actions": [
+          {
+            "id": "cancel",
+            "title": "Cancel"
+          },
+          {
+            "id": "ok",
+            "title": "OK"
+          }
+        ],
+        "presentation": "modal"
+      }
+    },
+    {
+      "id": "ask/~0",
+      "k": "label",
+      "p": {
+        "text": "Its content is made of the same nodes."
+      }
+    },
+    {
+      "id": "ask/answer",
+      "k": "text",
+      "label": "Answer",
+      "p": {
+        "value": ""
+      }
+    }
+  ],
+  "kinds": [
+    "screen",
+    "split",
+    "section",
+    "stack",
+    "tabs",
+    "list",
+    "divider",
+    "number",
+    "choice",
+    "toggle",
+    "text",
+    "text_area",
+    "button",
+    "file_pick",
+    "label",
+    "value",
+    "notice",
+    "progress",
+    "table",
+    "card",
+    "document",
+    "graphic",
+    "viewport",
+    "dialog"
+  ],
+  "protocol": 1,
+  "screen": "gallery",
+  "tabs": {
+    "controls": {
+      "ack": 0,
+      "changed": [
+        {
+          "c": [
+            "split"
+          ],
+          "id": "root",
+          "k": "screen",
+          "p": {
+            "accept": [
+              ".ldt",
+              ".ies"
+            ],
+            "actions": [
+              {
+                "id": "reset",
+                "title": "Reset"
+              }
+            ],
+            "title": "Gallery"
+          }
+        },
+        {
+          "c": [
+            "side",
+            "main"
+          ],
+          "id": "split",
+          "k": "split",
+          "p": {}
+        },
+        {
+          "c": [
+            "~0",
+            "~1",
+            "side_note",
+            "presses",
+            "last"
+          ],
+          "id": "side",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "id": "~0",
+          "k": "label",
+          "p": {
+            "style": "heading",
+            "text": "Side"
+          }
+        },
+        {
+          "id": "~1",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "A split: this side panel and the main area. On a narrow screen the side becomes a sheet."
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "side_note",
+          "k": "toggle",
+          "label": "A toggle in the side panel",
+          "p": {
+            "value": true
+          }
+        },
+        {
+          "id": "presses",
+          "k": "value",
+          "label": "Presses",
+          "p": {
+            "text": "0"
+          }
+        },
+        {
+          "id": "last",
+          "k": "value",
+          "label": "Last",
+          "p": {
+            "text": "–"
+          }
+        },
+        {
+          "c": [
+            "tabs"
+          ],
+          "id": "main",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "c": [
+            "tabs/numbers",
+            "tabs/choices",
+            "tabs/toggles",
+            "tabs/texts",
+            "tabs/buttons"
+          ],
+          "id": "tabs",
+          "k": "tabs",
+          "p": {
+            "options": [
+              {
+                "key": "controls",
+                "label": "Controls"
+              },
+              {
+                "key": "output",
+                "label": "Output"
+              },
+              {
+                "key": "graphics",
+                "label": "Graphics"
+              },
+              {
+                "key": "shell",
+                "label": "Shell"
+              }
+            ],
+            "value": "controls"
+          }
+        },
+        {
+          "c": [
+            "tabs/numbers/length",
+            "tabs/numbers/level",
+            "tabs/numbers/count",
+            "tabs/numbers/numbers_read"
+          ],
+          "id": "tabs/numbers",
+          "k": "section",
+          "label": "Numbers",
+          "p": {}
+        },
+        {
+          "help": "A field: typed text is parsed here, 3,5 and 3.5 both read",
+          "id": "tabs/numbers/length",
+          "k": "number",
+          "label": "Length",
+          "p": {
+            "max": 50.0,
+            "min": 0.5,
+            "step": 0.5,
+            "text": "2.5",
+            "unit": "m",
+            "value": 2.5
+          }
+        },
+        {
+          "id": "tabs/numbers/level",
+          "k": "number",
+          "label": "Level",
+          "p": {
+            "live": true,
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.05,
+            "text": "0.40",
+            "value": 0.4,
+            "widget": "slider"
+          }
+        },
+        {
+          "id": "tabs/numbers/count",
+          "k": "number",
+          "label": "Count",
+          "p": {
+            "max": 12.0,
+            "min": 1.0,
+            "step": 1.0,
+            "text": "3",
+            "value": 3.0,
+            "widget": "stepper"
+          }
+        },
+        {
+          "id": "tabs/numbers/numbers_read",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "length 2.5 m · level 0.40 · count 3"
+          },
+          "tone": "muted"
+        },
+        {
+          "c": [
+            "tabs/choices/fruit",
+            "tabs/choices/size",
+            "tabs/choices/way",
+            "tabs/choices/colours",
+            "tabs/choices/choices_read"
+          ],
+          "id": "tabs/choices",
+          "k": "section",
+          "label": "Choices",
+          "p": {}
+        },
+        {
+          "id": "tabs/choices/fruit",
+          "k": "choice",
+          "label": "Menu",
+          "p": {
+            "options": [
+              {
+                "group": "Fruit",
+                "key": "apple",
+                "label": "Apple"
+              },
+              {
+                "group": "Fruit",
+                "key": "pear",
+                "label": "Pear"
+              },
+              {
+                "group": "Vegetables",
+                "key": "leek",
+                "label": "Leek"
+              },
+              {
+                "enabled": false,
+                "group": "Vegetables",
+                "key": "kale",
+                "label": "Kale"
+              }
+            ],
+            "value": "apple"
+          }
+        },
+        {
+          "id": "tabs/choices/size",
+          "k": "choice",
+          "label": "Segmented",
+          "p": {
+            "options": [
+              {
+                "key": "s",
+                "label": "S"
+              },
+              {
+                "key": "m",
+                "label": "M"
+              },
+              {
+                "key": "l",
+                "label": "L"
+              }
+            ],
+            "value": "m",
+            "widget": "segmented"
+          }
+        },
+        {
+          "id": "tabs/choices/way",
+          "k": "choice",
+          "label": "Radio",
+          "p": {
+            "options": [
+              {
+                "key": "walk",
+                "label": "Walking across the detection zone"
+              },
+              {
+                "key": "towards",
+                "label": "Walking towards the sensor"
+              },
+              {
+                "key": "seated",
+                "label": "Seated, small movements"
+              }
+            ],
+            "value": "walk",
+            "widget": "radio"
+          }
+        },
+        {
+          "id": "tabs/choices/colours",
+          "k": "choice",
+          "label": "Several (chips)",
+          "p": {
+            "multi": true,
+            "options": [
+              {
+                "color": "#ffb000",
+                "key": "amber",
+                "label": "Amber"
+              },
+              {
+                "color": "#dc2626",
+                "key": "red",
+                "label": "Red"
+              },
+              {
+                "color": "#2563eb",
+                "key": "blue",
+                "label": "Blue"
+              },
+              {
+                "color": "#16a34a",
+                "key": "green",
+                "label": "Green"
+              }
+            ],
+            "values": [
+              "amber"
+            ],
+            "widget": "chips"
+          }
+        },
+        {
+          "id": "tabs/choices/choices_read",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "apple · m · walk · amber"
+          },
+          "tone": "muted"
+        },
+        {
+          "c": [
+            "tabs/toggles/check",
+            "tabs/toggles/switch",
+            "tabs/toggles/locked"
+          ],
+          "id": "tabs/toggles",
+          "k": "section",
+          "label": "Toggles",
+          "p": {}
+        },
+        {
+          "id": "tabs/toggles/check",
+          "k": "toggle",
+          "label": "A checkbox",
+          "p": {
+            "value": true
+          }
+        },
+        {
+          "id": "tabs/toggles/switch",
+          "k": "toggle",
+          "label": "A switch",
+          "p": {
+            "value": false,
+            "widget": "switch"
+          }
+        },
+        {
+          "enabled": false,
+          "id": "tabs/toggles/locked",
+          "k": "toggle",
+          "label": "Not available here",
+          "p": {
+            "value": false
+          }
+        },
+        {
+          "c": [
+            "tabs/texts/name",
+            "tabs/texts/query",
+            "tabs/texts/day",
+            "tabs/texts/notes",
+            "tabs/texts/texts_read"
+          ],
+          "id": "tabs/texts",
+          "k": "section",
+          "label": "Text",
+          "p": {}
+        },
+        {
+          "id": "tabs/texts/name",
+          "k": "text",
+          "label": "Name",
+          "p": {
+            "placeholder": "A name",
+            "value": "Hall 3"
+          }
+        },
+        {
+          "id": "tabs/texts/query",
+          "k": "text",
+          "label": "Search",
+          "p": {
+            "debounce_ms": 200,
+            "input": "search",
+            "live": true,
+            "placeholder": "Tells while you type",
+            "value": ""
+          }
+        },
+        {
+          "id": "tabs/texts/day",
+          "k": "text",
+          "label": "Date",
+          "p": {
+            "input": "date",
+            "value": "2026-01-03"
+          }
+        },
+        {
+          "id": "tabs/texts/notes",
+          "k": "text_area",
+          "label": "Lines of two numbers",
+          "p": {
+            "debounce_ms": 250,
+            "diagnostics": [
+              {
+                "level": "error",
+                "line": 3,
+                "message": "two numbers per line"
+              }
+            ],
+            "mono": true,
+            "rows": 5,
+            "text": "380 0.02\n555 1.0\nnot a number\n780 0.01"
+          }
+        },
+        {
+          "id": "tabs/texts/texts_read",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "Hall 3 · search “” · 2026-01-03 · 4 lines, 1 remarks"
+          },
+          "tone": "muted"
+        },
+        {
+          "c": [
+            "tabs/buttons/plain~row",
+            "tabs/buttons/link~row",
+            "tabs/buttons/file",
+            "tabs/buttons/files"
+          ],
+          "id": "tabs/buttons",
+          "k": "section",
+          "label": "Buttons",
+          "p": {}
+        },
+        {
+          "c": [
+            "tabs/buttons/plain",
+            "tabs/buttons/primary",
+            "tabs/buttons/danger"
+          ],
+          "id": "tabs/buttons/plain~row",
+          "k": "stack",
+          "p": {
+            "axis": "row",
+            "wrap": true
+          }
+        },
+        {
+          "id": "tabs/buttons/plain",
+          "k": "button",
+          "p": {
+            "title": "Default"
+          }
+        },
+        {
+          "id": "tabs/buttons/primary",
+          "k": "button",
+          "p": {
+            "style": "primary",
+            "title": "Primary"
+          }
+        },
+        {
+          "id": "tabs/buttons/danger",
+          "k": "button",
+          "p": {
+            "confirm": "Really delete?",
+            "style": "danger",
+            "title": "Delete"
+          }
+        },
+        {
+          "c": [
+            "tabs/buttons/link",
+            "tabs/buttons/menu",
+            "tabs/buttons/dialog"
+          ],
+          "id": "tabs/buttons/link~row",
+          "k": "stack",
+          "p": {
+            "axis": "row",
+            "wrap": true
+          }
+        },
+        {
+          "id": "tabs/buttons/link",
+          "k": "button",
+          "p": {
+            "style": "link",
+            "title": "A link"
+          }
+        },
+        {
+          "id": "tabs/buttons/menu",
+          "k": "button",
+          "p": {
+            "icon": "⋯",
+            "menu": [
+              {
+                "key": "copy",
+                "label": "Copy"
+              },
+              {
+                "key": "share",
+                "label": "Share"
+              },
+              {
+                "enabled": false,
+                "key": "gone",
+                "label": "Not now"
+              }
+            ],
+            "title": "Menu"
+          }
+        },
+        {
+          "id": "tabs/buttons/dialog",
+          "k": "button",
+          "p": {
+            "title": "Open a dialog"
+          }
+        },
+        {
+          "id": "tabs/buttons/file",
+          "k": "file_pick",
+          "p": {
+            "accept": [
+              ".ldt",
+              ".ies",
+              "image/*"
+            ],
+            "multiple": true,
+            "title": "Pick files…"
+          }
+        },
+        {
+          "id": "tabs/buttons/files",
+          "k": "list",
+          "p": {
+            "empty": "No file picked yet"
+          }
+        }
+      ],
+      "rev": 1,
+      "root": "root"
+    },
+    "graphics": {
+      "ack": 0,
+      "changed": [
+        {
+          "c": [
+            "split"
+          ],
+          "id": "root",
+          "k": "screen",
+          "p": {
+            "accept": [
+              ".ldt",
+              ".ies"
+            ],
+            "actions": [
+              {
+                "id": "reset",
+                "title": "Reset"
+              }
+            ],
+            "title": "Gallery"
+          }
+        },
+        {
+          "c": [
+            "side",
+            "main"
+          ],
+          "id": "split",
+          "k": "split",
+          "p": {}
+        },
+        {
+          "c": [
+            "~0",
+            "~1",
+            "side_note",
+            "presses",
+            "last"
+          ],
+          "id": "side",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "id": "~0",
+          "k": "label",
+          "p": {
+            "style": "heading",
+            "text": "Side"
+          }
+        },
+        {
+          "id": "~1",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "A split: this side panel and the main area. On a narrow screen the side becomes a sheet."
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "side_note",
+          "k": "toggle",
+          "label": "A toggle in the side panel",
+          "p": {
+            "value": true
+          }
+        },
+        {
+          "id": "presses",
+          "k": "value",
+          "label": "Presses",
+          "p": {
+            "text": "0"
+          }
+        },
+        {
+          "id": "last",
+          "k": "value",
+          "label": "Last",
+          "p": {
+            "text": "–"
+          }
+        },
+        {
+          "c": [
+            "tabs"
+          ],
+          "id": "main",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "c": [
+            "tabs/picture",
+            "tabs/diagram",
+            "tabs/engine"
+          ],
+          "id": "tabs",
+          "k": "tabs",
+          "p": {
+            "options": [
+              {
+                "key": "controls",
+                "label": "Controls"
+              },
+              {
+                "key": "output",
+                "label": "Output"
+              },
+              {
+                "key": "graphics",
+                "label": "Graphics"
+              },
+              {
+                "key": "shell",
+                "label": "Shell"
+              }
+            ],
+            "value": "graphics"
+          }
+        },
+        {
+          "c": [
+            "tabs/picture/plan",
+            "tabs/picture/~0"
+          ],
+          "id": "tabs/picture",
+          "k": "section",
+          "label": "An SVG with an overlay",
+          "p": {}
+        },
+        {
+          "id": "tabs/picture/plan",
+          "k": "graphic",
+          "p": {
+            "alt": "A room with a luminaire to drag",
+            "base": {
+              "id": "tabs/picture/plan",
+              "rev": 6170973201023030
+            },
+            "camera": "zoom",
+            "claims": "tap",
+            "overlay": [
+              {
+                "op": "image",
+                "opacity": 0.85,
+                "rect": [
+                  92.0,
+                  14.0,
+                  14.0,
+                  14.0
+                ],
+                "resource": {
+                  "id": "tabs/picture/north",
+                  "rev": 6170974274764855
+                }
+              },
+              {
+                "closed": true,
+                "dash": [
+                  6.0,
+                  4.0
+                ],
+                "op": "path",
+                "points": [
+                  [
+                    10.0,
+                    10.0
+                  ],
+                  [
+                    110.0,
+                    10.0
+                  ],
+                  [
+                    110.0,
+                    70.0
+                  ],
+                  [
+                    10.0,
+                    70.0
+                  ]
+                ],
+                "stroke": "#16a34a",
+                "width": 2.0,
+                "width_in": "px"
+              },
+              {
+                "align": "center",
+                "at": [
+                  60.0,
+                  8.0
+                ],
+                "color": "#16a34a",
+                "op": "text",
+                "size": 11.0,
+                "text": "60.0 / 40.0"
+              },
+              {
+                "at": [
+                  60.0,
+                  40.0
+                ],
+                "color": "#2563eb",
+                "id": "lamp",
+                "label": "L",
+                "op": "handle",
+                "r": 9.0
+              }
+            ],
+            "world": [
+              0.0,
+              0.0,
+              120.0,
+              80.0
+            ]
+          }
+        },
+        {
+          "id": "tabs/picture/~0",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "Drag the luminaire; tap the plan to leave a mark; pinch, ctrl + wheel or the buttons zoom, a drag moves the zoomed picture."
+          },
+          "tone": "muted"
+        },
+        {
+          "c": [
+            "tabs/diagram/curve",
+            "tabs/diagram/~0"
+          ],
+          "id": "tabs/diagram",
+          "k": "section",
+          "label": "A picture the wheel zooms",
+          "p": {}
+        },
+        {
+          "id": "tabs/diagram/curve",
+          "k": "graphic",
+          "p": {
+            "alt": "A curve",
+            "base": {
+              "id": "tabs/diagram/curve",
+              "rev": 6170972664152118
+            },
+            "camera": "zoom",
+            "height": 200.0,
+            "wheel": true,
+            "world": [
+              0.0,
+              0.0,
+              120.0,
+              80.0
+            ]
+          }
+        },
+        {
+          "id": "tabs/diagram/~0",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "For a diagram that is the main thing of its page: the plain wheel zooms it."
+          },
+          "tone": "muted"
+        },
+        {
+          "c": [
+            "tabs/engine/view",
+            "tabs/engine/~0"
+          ],
+          "id": "tabs/engine",
+          "k": "section",
+          "label": "A viewport",
+          "p": {}
+        },
+        {
+          "id": "tabs/engine/view",
+          "k": "viewport",
+          "p": {
+            "engine": "none"
+          }
+        },
+        {
+          "id": "tabs/engine/~0",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "A view an engine of its own draws (the Light scene's tracer, a Bevy app). \"none\" names no engine: the renderer shows that it has none."
+          },
+          "tone": "muted"
+        }
+      ],
+      "rev": 1,
+      "root": "root"
+    },
+    "output": {
+      "ack": 0,
+      "changed": [
+        {
+          "c": [
+            "split"
+          ],
+          "id": "root",
+          "k": "screen",
+          "p": {
+            "accept": [
+              ".ldt",
+              ".ies"
+            ],
+            "actions": [
+              {
+                "id": "reset",
+                "title": "Reset"
+              }
+            ],
+            "title": "Gallery"
+          }
+        },
+        {
+          "c": [
+            "side",
+            "main"
+          ],
+          "id": "split",
+          "k": "split",
+          "p": {}
+        },
+        {
+          "c": [
+            "~0",
+            "~1",
+            "side_note",
+            "presses",
+            "last"
+          ],
+          "id": "side",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "id": "~0",
+          "k": "label",
+          "p": {
+            "style": "heading",
+            "text": "Side"
+          }
+        },
+        {
+          "id": "~1",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "A split: this side panel and the main area. On a narrow screen the side becomes a sheet."
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "side_note",
+          "k": "toggle",
+          "label": "A toggle in the side panel",
+          "p": {
+            "value": true
+          }
+        },
+        {
+          "id": "presses",
+          "k": "value",
+          "label": "Presses",
+          "p": {
+            "text": "0"
+          }
+        },
+        {
+          "id": "last",
+          "k": "value",
+          "label": "Last",
+          "p": {
+            "text": "–"
+          }
+        },
+        {
+          "c": [
+            "tabs"
+          ],
+          "id": "main",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "c": [
+            "tabs/text",
+            "tabs/values",
+            "tabs/notices",
+            "tabs/table",
+            "tabs/folded",
+            "tabs/closed"
+          ],
+          "id": "tabs",
+          "k": "tabs",
+          "p": {
+            "options": [
+              {
+                "key": "controls",
+                "label": "Controls"
+              },
+              {
+                "key": "output",
+                "label": "Output"
+              },
+              {
+                "key": "graphics",
+                "label": "Graphics"
+              },
+              {
+                "key": "shell",
+                "label": "Shell"
+              }
+            ],
+            "value": "output"
+          }
+        },
+        {
+          "c": [
+            "tabs/text/~0",
+            "tabs/text/~1",
+            "tabs/text/~2",
+            "tabs/text/~3",
+            "tabs/text/~4",
+            "tabs/text/~5~row",
+            "tabs/text/~9"
+          ],
+          "id": "tabs/text",
+          "k": "section",
+          "label": "Text",
+          "p": {}
+        },
+        {
+          "id": "tabs/text/~0",
+          "k": "label",
+          "p": {
+            "style": "title",
+            "text": "A title"
+          }
+        },
+        {
+          "id": "tabs/text/~1",
+          "k": "label",
+          "p": {
+            "style": "heading",
+            "text": "A heading"
+          }
+        },
+        {
+          "id": "tabs/text/~2",
+          "k": "label",
+          "p": {
+            "text": "Body text.\nA second line."
+          }
+        },
+        {
+          "id": "tabs/text/~3",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "A hint: small and secondary."
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "tabs/text/~4",
+          "k": "label",
+          "p": {
+            "style": "mono",
+            "text": "mono  12.50  0.46"
+          }
+        },
+        {
+          "c": [
+            "tabs/text/~5",
+            "tabs/text/~6",
+            "tabs/text/~7",
+            "tabs/text/~8"
+          ],
+          "id": "tabs/text/~5~row",
+          "k": "stack",
+          "p": {
+            "axis": "row"
+          }
+        },
+        {
+          "id": "tabs/text/~5",
+          "k": "label",
+          "p": {
+            "text": "good"
+          },
+          "tone": "good"
+        },
+        {
+          "id": "tabs/text/~6",
+          "k": "label",
+          "p": {
+            "text": "warning"
+          },
+          "tone": "warning"
+        },
+        {
+          "id": "tabs/text/~7",
+          "k": "label",
+          "p": {
+            "text": "error"
+          },
+          "tone": "error"
+        },
+        {
+          "id": "tabs/text/~8",
+          "k": "label",
+          "p": {
+            "text": "accent"
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "tabs/text/~9",
+          "k": "divider"
+        },
+        {
+          "c": [
+            "tabs/values/row",
+            "tabs/values/card~grid"
+          ],
+          "id": "tabs/values",
+          "k": "section",
+          "label": "Values",
+          "p": {}
+        },
+        {
+          "id": "tabs/values/row",
+          "k": "value",
+          "label": "Average",
+          "p": {
+            "detail": "on the workplane",
+            "text": "512",
+            "unit": "lx"
+          }
+        },
+        {
+          "c": [
+            "tabs/values/card",
+            "tabs/values/big",
+            "tabs/values/tile",
+            "tabs/values/tile_picture"
+          ],
+          "id": "tabs/values/card~grid",
+          "k": "stack",
+          "p": {
+            "axis": "grid",
+            "min_column": 140.0
+          }
+        },
+        {
+          "id": "tabs/values/card",
+          "k": "value",
+          "label": "Uniformity",
+          "p": {
+            "style": "card",
+            "text": "0.62"
+          }
+        },
+        {
+          "id": "tabs/values/big",
+          "k": "value",
+          "label": "Luminaires",
+          "p": {
+            "style": "big",
+            "text": "24"
+          }
+        },
+        {
+          "id": "tabs/values/tile",
+          "k": "card",
+          "p": {
+            "badge": "new",
+            "icon": "💡",
+            "subtitle": "Press me",
+            "title": "A card"
+          }
+        },
+        {
+          "id": "tabs/values/tile_picture",
+          "k": "card",
+          "p": {
+            "picture": {
+              "id": "tabs/values/sun",
+              "rev": 1
+            },
+            "subtitle": "A tool's diagram, a project's thumbnail",
+            "title": "With a picture"
+          }
+        },
+        {
+          "c": [
+            "tabs/notices/info",
+            "tabs/notices/warn",
+            "tabs/notices/work",
+            "tabs/notices/busy",
+            "tabs/notices/more~row"
+          ],
+          "id": "tabs/notices",
+          "k": "section",
+          "label": "Notices and progress",
+          "p": {}
+        },
+        {
+          "id": "tabs/notices/info",
+          "k": "notice",
+          "label": "Note",
+          "p": {
+            "actions": [
+              {
+                "id": "more",
+                "title": "More"
+              }
+            ],
+            "text": "A remark with a title and an action."
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "tabs/notices/warn",
+          "k": "notice",
+          "p": {
+            "text": "Something to look at."
+          },
+          "tone": "warning"
+        },
+        {
+          "id": "tabs/notices/work",
+          "k": "progress",
+          "p": {
+            "cancellable": true,
+            "fraction": 0.3499999940395355,
+            "text": "35 %"
+          }
+        },
+        {
+          "id": "tabs/notices/busy",
+          "k": "progress",
+          "p": {
+            "text": "Busy"
+          }
+        },
+        {
+          "c": [
+            "tabs/notices/more",
+            "tabs/notices/again"
+          ],
+          "id": "tabs/notices/more~row",
+          "k": "stack",
+          "p": {
+            "axis": "row"
+          }
+        },
+        {
+          "id": "tabs/notices/more",
+          "k": "button",
+          "p": {
+            "title": "+10 %"
+          }
+        },
+        {
+          "id": "tabs/notices/again",
+          "k": "button",
+          "p": {
+            "title": "Start again"
+          }
+        },
+        {
+          "c": [
+            "tabs/table/grids",
+            "tabs/table/table_read",
+            "tabs/table/edit",
+            "tabs/table/edit_read",
+            "tabs/table/doc"
+          ],
+          "id": "tabs/table",
+          "k": "section",
+          "label": "Table",
+          "p": {}
+        },
+        {
+          "id": "tabs/table/grids",
+          "k": "table",
+          "p": {
+            "columns": [
+              {
+                "key": "name",
+                "sortable": true,
+                "title": "Grid"
+              },
+              {
+                "align": "end",
+                "key": "em",
+                "sortable": true,
+                "title": "Em"
+              },
+              {
+                "align": "end",
+                "key": "uo",
+                "sortable": true,
+                "title": "Uo"
+              }
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "Carriageway",
+                  "21.4",
+                  "0.46"
+                ],
+                "key": "carriageway"
+              },
+              {
+                "cells": [
+                  "Cycle lane",
+                  "15.0",
+                  "0.10"
+                ],
+                "key": "cycle"
+              },
+              {
+                "cells": [
+                  "Facade",
+                  "5.2",
+                  "0.06"
+                ],
+                "key": "facade",
+                "tone": "warning"
+              },
+              {
+                "cells": [
+                  "Sidewalk",
+                  "9.0",
+                  "0.12"
+                ],
+                "key": "sidewalk"
+              }
+            ],
+            "selectable": true,
+            "sort": "name"
+          }
+        },
+        {
+          "id": "tabs/table/table_read",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "sorted by name ↑ · picked "
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "tabs/table/edit",
+          "k": "table",
+          "p": {
+            "columns": [
+              {
+                "key": "room",
+                "title": "Room"
+              },
+              {
+                "align": "end",
+                "editable": true,
+                "key": "target",
+                "numeric": true,
+                "title": "Target (lx)"
+              },
+              {
+                "align": "end",
+                "editable": true,
+                "key": "height",
+                "numeric": true,
+                "title": "Height (m)"
+              }
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "Office",
+                  "500",
+                  "0.75"
+                ],
+                "key": "office"
+              },
+              {
+                "cells": [
+                  "Corridor",
+                  "100",
+                  "0.00"
+                ],
+                "key": "corridor"
+              },
+              {
+                "cells": [
+                  "Stairs",
+                  "150",
+                  "0.00"
+                ],
+                "key": "stairs"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tabs/table/edit_read",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "targets together 750 lx · heights 0.75 / 0.00 / 0.00"
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "tabs/table/doc",
+          "k": "document",
+          "p": {
+            "mime": "text/plain",
+            "name": "report.txt",
+            "resource": {
+              "id": "tabs/table/report",
+              "rev": 2714345510517186
+            }
+          }
+        },
+        {
+          "c": [
+            "tabs/folded/~0"
+          ],
+          "id": "tabs/folded",
+          "k": "section",
+          "label": "A section the screen keeps folded or open",
+          "p": {
+            "collapsible": true,
+            "open": false
+          }
+        },
+        {
+          "id": "tabs/folded/~0",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "Its state is the model's."
+          },
+          "tone": "muted"
+        },
+        {
+          "c": [
+            "tabs/closed/~0"
+          ],
+          "id": "tabs/closed",
+          "k": "section",
+          "label": "A section that starts folded",
+          "p": {
+            "collapsible": true,
+            "start_open": false
+          }
+        },
+        {
+          "id": "tabs/closed/~0",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "The renderer keeps whether it is open."
+          },
+          "tone": "muted"
+        }
+      ],
+      "rev": 1,
+      "root": "root"
+    },
+    "shell": {
+      "ack": 0,
+      "changed": [
+        {
+          "c": [
+            "split"
+          ],
+          "id": "root",
+          "k": "screen",
+          "p": {
+            "accept": [
+              ".ldt",
+              ".ies"
+            ],
+            "actions": [
+              {
+                "id": "reset",
+                "title": "Reset"
+              }
+            ],
+            "title": "Gallery"
+          }
+        },
+        {
+          "c": [
+            "side",
+            "main"
+          ],
+          "id": "split",
+          "k": "split",
+          "p": {}
+        },
+        {
+          "c": [
+            "~0",
+            "~1",
+            "side_note",
+            "presses",
+            "last"
+          ],
+          "id": "side",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "id": "~0",
+          "k": "label",
+          "p": {
+            "style": "heading",
+            "text": "Side"
+          }
+        },
+        {
+          "id": "~1",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "A split: this side panel and the main area. On a narrow screen the side becomes a sheet."
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "side_note",
+          "k": "toggle",
+          "label": "A toggle in the side panel",
+          "p": {
+            "value": true
+          }
+        },
+        {
+          "id": "presses",
+          "k": "value",
+          "label": "Presses",
+          "p": {
+            "text": "0"
+          }
+        },
+        {
+          "id": "last",
+          "k": "value",
+          "label": "Last",
+          "p": {
+            "text": "–"
+          }
+        },
+        {
+          "c": [
+            "tabs"
+          ],
+          "id": "main",
+          "k": "stack",
+          "p": {
+            "axis": "column"
+          }
+        },
+        {
+          "c": [
+            "tabs/files",
+            "tabs/say",
+            "tabs/kept"
+          ],
+          "id": "tabs",
+          "k": "tabs",
+          "p": {
+            "options": [
+              {
+                "key": "controls",
+                "label": "Controls"
+              },
+              {
+                "key": "output",
+                "label": "Output"
+              },
+              {
+                "key": "graphics",
+                "label": "Graphics"
+              },
+              {
+                "key": "shell",
+                "label": "Shell"
+              }
+            ],
+            "value": "shell"
+          }
+        },
+        {
+          "c": [
+            "tabs/files/file_bar",
+            "tabs/files/~0",
+            "tabs/files/opened"
+          ],
+          "id": "tabs/files",
+          "k": "section",
+          "label": "Files",
+          "p": {}
+        },
+        {
+          "c": [
+            "tabs/files/save",
+            "tabs/files/share",
+            "tabs/files/pick"
+          ],
+          "id": "tabs/files/file_bar",
+          "k": "stack",
+          "p": {
+            "axis": "row",
+            "wrap": true
+          }
+        },
+        {
+          "id": "tabs/files/save",
+          "k": "button",
+          "p": {
+            "title": "Save a file"
+          }
+        },
+        {
+          "id": "tabs/files/share",
+          "k": "button",
+          "p": {
+            "title": "Share it"
+          }
+        },
+        {
+          "id": "tabs/files/pick",
+          "k": "button",
+          "p": {
+            "title": "Open files…"
+          }
+        },
+        {
+          "id": "tabs/files/~0",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "Saved and shared: a text file with the name from the Controls tab. Opened files come to the screen as dropped ones do."
+          },
+          "tone": "muted"
+        },
+        {
+          "id": "tabs/files/opened",
+          "k": "value",
+          "label": "Files",
+          "p": {
+            "text": "–"
+          }
+        },
+        {
+          "c": [
+            "tabs/say/say_bar"
+          ],
+          "id": "tabs/say",
+          "k": "section",
+          "label": "Clipboard, messages, links",
+          "p": {}
+        },
+        {
+          "c": [
+            "tabs/say/copy",
+            "tabs/say/toast",
+            "tabs/say/url",
+            "tabs/say/go"
+          ],
+          "id": "tabs/say/say_bar",
+          "k": "stack",
+          "p": {
+            "axis": "row",
+            "wrap": true
+          }
+        },
+        {
+          "id": "tabs/say/copy",
+          "k": "button",
+          "p": {
+            "title": "Copy the name"
+          }
+        },
+        {
+          "id": "tabs/say/toast",
+          "k": "button",
+          "p": {
+            "title": "Say something"
+          }
+        },
+        {
+          "id": "tabs/say/url",
+          "k": "button",
+          "p": {
+            "title": "Open a page"
+          }
+        },
+        {
+          "id": "tabs/say/go",
+          "k": "button",
+          "p": {
+            "title": "Go to Graphics"
+          }
+        },
+        {
+          "c": [
+            "tabs/kept/keep",
+            "tabs/kept/forget",
+            "tabs/kept/stored",
+            "tabs/kept/~0"
+          ],
+          "id": "tabs/kept",
+          "k": "section",
+          "label": "Kept between runs",
+          "p": {}
+        },
+        {
+          "id": "tabs/kept/keep",
+          "k": "text",
+          "label": "A value to keep",
+          "p": {
+            "value": ""
+          }
+        },
+        {
+          "enabled": false,
+          "id": "tabs/kept/forget",
+          "k": "button",
+          "p": {
+            "title": "Forget it"
+          }
+        },
+        {
+          "id": "tabs/kept/stored",
+          "k": "value",
+          "label": "Kept",
+          "p": {
+            "text": "–"
+          }
+        },
+        {
+          "id": "tabs/kept/~0",
+          "k": "label",
+          "p": {
+            "style": "caption",
+            "text": "The shell keeps it (the web: localStorage; a native app: its defaults) and brings it when a screen opens."
+          },
+          "tone": "muted"
+        }
+      ],
+      "rev": 1,
+      "root": "root"
+    }
+  }
+}

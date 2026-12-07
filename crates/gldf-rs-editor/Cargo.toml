@@ -17,11 +17,12 @@ serde_json = { workspace = true }
 serde_bytes = { workspace = true }
 anyhow = { workspace = true }
 log = { workspace = true }
+l3d_rs = { workspace = true }
+l3d-rs-editor = { workspace = true }
 
 [dev-dependencies]
 # Used by the housing-color/L3D-MTL integration test to round-trip the
 # embedded archive bytes and inspect the modified material.
-l3d_rs = { workspace = true }
 zip = { workspace = true }
 # Turn on the `xsd` feature for tests only, so the script oracle can
 # validate scripted products against rc-3 (same uppsala validator the
